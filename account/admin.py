@@ -317,9 +317,6 @@ admin.site.register(User, CustomUserAdmin)
 # وهذا كان سبب تحذير:
 # Accessing the database during app initialization is discouraged
 
-admin.site.site_header = "School Management System"
-admin.site.site_title = "School Admin"
-admin.site.index_title = "Main Dashboard"
 
 # from django.contrib import admin
 # from django.contrib.auth.admin import UserAdmin

@@ -1,0 +1,141 @@
+{% extends "admin/index.html" %}
+{% load static %}
+
+{% block coltype %}colM{% endblock %}
+{% block bodyclass %}{{ block.super }} school-dashboard-page{% endblock %}
+{% block content_title %}<h1>Dashboard</h1>{% endblock %}
+
+{% block content %}
+<div id="content-main" class="school-dashboard">
+  {% if dashboard.alerts %}
+    <ul class="messagelist">
+      {% for alert in dashboard.alerts %}<li class="warning">{{ alert }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+
+  <div class="kpi-grid">
+    {% for kpi in dashboard.kpis %}
+      <a class="kpi-card tone-{{ kpi.tone }}" href="{% url kpi.url %}">
+        <span class="kpi-icon"><i class="fa-solid {{ kpi.icon }}"></i></span>
+        <span class="kpi-body">
+          <span class="kpi-label">{{ kpi.label }}</span>
+          <span class="kpi-value">{{ kpi.value }}</span>
+          <span class="kpi-hint">{{ kpi.hint }}</span>
+        </span>
+      </a>
+    {% endfor %}
+  </div>
+
+  <div class="dash-row">
+    <section class="dash-panel">
+      <h2><i class="fa-solid fa-chart-column"></i> Collections — last 6 months</h2>
+      {% if dashboard.chart.values %}
+        <canvas id="collectionsChart" height="120"></canvas>
+        {{ dashboard.chart|json_script:"collections-data" }}
+      {% else %}
+        <p class="empty">No payments recorded yet.</p>
+      {% endif %}
+    </section>
+
+    <section class="dash-panel">
+      <h2><i class="fa-solid fa-receipt"></i> Recent treasury transactions</h2>
+      {% if dashboard.recent_transactions %}
+        <table class="dash-table">
+          <thead><tr><th>No.</th><th>Type</th><th>Treasury</th><th class="num">Amount</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for t in dashboard.recent_transactions %}
+            <tr>
+              <td><a href="{% url 'admin:treasury_management_transaction_change' t.pk %}">{{ t.transaction_number|default:t.pk }}</a></td>
+              <td><span class="pill {% if t.transaction_type == 'INCOME' %}pill-green{% elif t.transaction_type == 'EXPENSE' %}pill-red{% else %}pill-blue{% endif %}">{{ t.get_transaction_type_display }}</span></td>
+              <td><bdi>{{ t.treasury.name }}</bdi></td>
+              <td class="num">{{ t.amount|floatformat:2 }}</td>
+              <td>{% if t.is_cancelled %}<span class="pill pill-gray">Cancelled</span>{% elif t.is_approved %}<span class="pill pill-green">Approved</span>{% else %}<span class="pill pill-orange">Pending</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="empty">No transactions yet.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div class="dash-row dash-row-3">
+    <section class="dash-panel">
+      <h2><i class="fa-solid fa-clock-rotate-left"></i> Recent admin actions</h2>
+      {% load log %}
+      {% get_admin_log 8 as admin_log for_user user %}
+      {% if not admin_log %}
+        <p class="empty">None available.</p>
+      {% else %}
+        <ul class="actionlist dash-actions">
+        {% for entry in admin_log %}
+          <li class="{% if entry.is_addition %}addlink{% endif %}{% if entry.is_change %}changelink{% endif %}{% if entry.is_deletion %}deletelink{% endif %}">
+            {% if entry.is_deletion or not entry.get_admin_url %}<bdi>{{ entry.object_repr }}</bdi>{% else %}<a href="{{ entry.get_admin_url }}"><bdi>{{ entry.object_repr }}</bdi></a>{% endif %}
+            <span class="mini quiet">· {% if entry.content_type %}{{ entry.content_type.name|capfirst }}{% endif %} · {{ entry.action_time|timesince }} ago</span>
+          </li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+    </section>
+    {% if dashboard.low_stock %}
+  <section class="dash-panel">
+    <h2><i class="fa-solid fa-triangle-exclamation"></i> Low-stock books</h2>
+    <table class="dash-table">
+      <thead><tr><th>Book</th><th class="num">Available</th><th class="num">Minimum</th></tr></thead>
+      <tbody>
+      {% for b in dashboard.low_stock %}
+        <tr>
+          <td><a href="{% url 'admin:books_inventory_book_change' b.pk %}"><bdi>{{ b }}</bdi></a></td>
+          <td class="num">{{ b.available_stock }}</td>
+          <td class="num">{{ b.minimum_stock_level }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% else %}
+  <section class="dash-panel"><h2><i class="fa-solid fa-book"></i> Inventory</h2><p class="empty">All books are above their minimum stock level.</p></section>
+  {% endif %}
+  </div>
+
+  <h2 class="section-title">Applications</h2>
+  <div class="app-grid">
+    {% for app in app_list %}
+      <section class="app-card app-{{ app.app_label }}">
+        <h3><a href="{{ app.app_url }}"><i class="fa-solid {{ app.icon }}"></i> {{ app.name }}</a></h3>
+        <ul>
+          {% for model in app.models %}
+            <li>
+              {% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name }}</a>{% else %}{{ model.name }}{% endif %}
+              {% if model.add_url %}<a class="add-link" href="{{ model.add_url }}" title="Add"><i class="fa-solid fa-plus"></i></a>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% empty %}
+      <p>You don’t have permission to view or edit anything.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block sidebar %}{% endblock %}
+
+{% block footer %}
+{{ block.super }}
+{% if dashboard.chart.values %}
+<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
+<script>
+  (function () {
+    const data = JSON.parse(document.getElementById('collections-data').textContent);
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#2563eb';
+    new Chart(document.getElementById('collectionsChart'), {
+      type: 'bar',
+      data: { labels: data.labels, datasets: [{ label: 'Collected', data: data.values, backgroundColor: accent, borderRadius: 6 }] },
+      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

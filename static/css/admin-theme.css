@@ -1,0 +1,140 @@
+/* ==========================================================================
+   School admin theme — sits on top of Django's admin CSS variables.
+   Light and dark modes both supported.
+   ========================================================================== */
+:root, html[data-theme="light"] {
+  --primary: #1e3a8a;
+  --secondary: #2563eb;
+  --accent: #f59e0b;
+  --primary-fg: #ffffff;
+  --header-color: #e0e7ff;
+  --header-branding-color: #ffffff;
+  --header-bg: #1e3a8a;
+  --header-link-color: #ffffff;
+  --breadcrumbs-bg: #2563eb;
+  --breadcrumbs-fg: #dbeafe;
+  --breadcrumbs-link-fg: #ffffff;
+  --link-fg: #1d4ed8;
+  --link-hover-color: #1e3a8a;
+  --link-selected-fg: #1e40af;
+  --button-bg: #2563eb;
+  --button-hover-bg: #1d4ed8;
+  --default-button-bg: #1e3a8a;
+  --default-button-hover-bg: #172554;
+  --selected-bg: #e0e7ff;
+  --selected-row: #fef9c3;
+  --body-bg: #f8fafc;
+  --darkened-bg: #f1f5f9;
+  --hairline-color: #e2e8f0;
+  --border-color: #cbd5e1;
+  --object-tools-bg: #475569;
+  --object-tools-hover-bg: #1e293b;
+  --font-family-primary: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Cairo", sans-serif;
+  --card-bg: #ffffff;
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 16px rgba(15, 23, 42, .06);
+  --radius: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --card-bg: #1e293b; --card-shadow: 0 1px 2px rgba(0,0,0,.4); --header-bg: #0f172a; --breadcrumbs-bg: #1e293b; }
+}
+html[data-theme="dark"] {
+  --card-bg: #1e293b;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  --header-bg: #0f172a;
+  --breadcrumbs-bg: #1e293b;
+  --link-fg: #93c5fd;
+  --button-bg: #2563eb;
+  --default-button-bg: #3b82f6;
+}
+
+/* ---------- Header / branding ---------- */
+#header { padding: 10px 24px; box-shadow: 0 2px 10px rgba(15, 23, 42, .15); }
+#site-name a.brand { display: flex; align-items: center; gap: 12px; color: var(--header-branding-color); text-decoration: none; }
+.brand-logo { height: 38px; width: 38px; object-fit: contain; border-radius: 8px; background: #fff; padding: 2px; }
+.brand-icon { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,.15); font-size: 18px; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-name { font-size: 17px; font-weight: 700; letter-spacing: .2px; }
+.brand-sub { font-size: 11px; opacity: .75; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 500; }
+div.breadcrumbs { padding: 10px 24px; }
+
+/* ---------- Sidebar ---------- */
+#nav-sidebar .module caption, #nav-sidebar .module h2 { background: transparent; color: var(--body-quiet-color); font-size: 11px; letter-spacing: 1px; }
+#nav-sidebar .current-model { background: var(--selected-bg); border-inline-start: 3px solid var(--secondary); }
+
+/* ---------- Generic polish ---------- */
+.module, .inline-group, fieldset.module { border-radius: var(--radius); overflow: hidden; box-shadow: var(--card-shadow); background: var(--card-bg); }
+.module h2, .module caption, .inline-group h2 { background: var(--primary); border-radius: 0; }
+#changelist .actions { border-radius: 10px; }
+#changelist-filter { border-radius: var(--radius); box-shadow: var(--card-shadow); }
+#changelist-filter h2 { border-radius: var(--radius) var(--radius) 0 0; }
+.button, input[type=submit], input[type=button], .submit-row input, a.button { border-radius: 8px; }
+.submit-row { border-radius: var(--radius); }
+.object-tools a { border-radius: 999px; }
+input[type=text], input[type=password], input[type=email], input[type=url], input[type=number], input[type=tel], textarea, select, .vTextField { border-radius: 8px; }
+#result_list thead th { position: sticky; top: 0; z-index: 1; }
+#result_list tbody tr:hover td, #result_list tbody tr:hover th { background: var(--selected-bg); }
+.admin-footer { padding: 16px 24px; color: var(--body-quiet-color); font-size: 12px; border-top: 1px solid var(--hairline-color); }
+
+/* ---------- Status pills (also usable from list_display via format_html) ---------- */
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.6; white-space: nowrap; }
+.pill-green { background: #dcfce7; color: #166534; }
+.pill-red { background: #fee2e2; color: #991b1b; }
+.pill-orange { background: #ffedd5; color: #9a3412; }
+.pill-blue { background: #dbeafe; color: #1e40af; }
+.pill-purple { background: #ede9fe; color: #5b21b6; }
+.pill-gray { background: #e2e8f0; color: #334155; }
+
+/* ---------- Dashboard ---------- */
+.school-dashboard { max-width: 1400px; }
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.kpi-card { display: flex; gap: 14px; align-items: center; padding: 18px; border-radius: var(--radius); background: var(--card-bg); box-shadow: var(--card-shadow); text-decoration: none !important; color: var(--body-fg) !important; border-inline-start: 4px solid var(--tone); transition: transform .15s ease, box-shadow .15s ease; }
+.kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(15, 23, 42, .12); }
+.kpi-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; font-size: 20px; color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, transparent); flex-shrink: 0; }
+.kpi-body { display: flex; flex-direction: column; min-width: 0; }
+.kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--body-quiet-color); font-weight: 600; }
+.kpi-value { font-size: 22px; font-weight: 700; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi-hint { font-size: 12px; color: var(--body-quiet-color); }
+.tone-blue { --tone: #2563eb; } .tone-green { --tone: #16a34a; } .tone-purple { --tone: #7c3aed; }
+.tone-orange { --tone: #ea580c; } .tone-red { --tone: #dc2626; } .tone-gray { --tone: #64748b; }
+
+.dash-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.dash-panel { background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--card-shadow); padding: 16px 18px; margin-bottom: 16px; overflow-x: auto; }
+.dash-panel h2, .section-title { font-size: 15px; margin: 0 0 12px; color: var(--body-fg); font-weight: 700; background: none; padding: 0; text-transform: none; letter-spacing: 0; }
+.dash-panel h2 i { color: var(--secondary); margin-inline-end: 6px; }
+.dash-table { width: 100%; border-collapse: collapse; }
+.dash-table th { text-align: start; font-size: 11px; text-transform: uppercase; color: var(--body-quiet-color); background: none; border-bottom: 1px solid var(--hairline-color); padding: 6px 8px; }
+.dash-table td { padding: 8px; border-bottom: 1px solid var(--hairline-color); font-size: 13px; }
+.dash-table .num { text-align: end; font-variant-numeric: tabular-nums; }
+.empty { color: var(--body-quiet-color); font-style: italic; }
+
+.section-title { margin-top: 8px; }
+.app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.app-card { background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--card-shadow); padding: 14px 16px; }
+.app-card h3 { margin: 0 0 8px; font-size: 14px; }
+.app-card h3 a { color: var(--primary); text-decoration: none; }
+html[data-theme="dark"] .app-card h3 a { color: var(--link-fg); }
+.app-card h3 i { color: var(--secondary); width: 20px; }
+.app-card ul { list-style: none; margin: 0; padding: 0; }
+.app-card li { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px dashed var(--hairline-color); font-size: 13px; }
+.app-card li:last-child { border-bottom: 0; }
+.app-card .add-link { color: var(--body-quiet-color); font-size: 11px; }
+.app-card .add-link:hover { color: var(--secondary); }
+
+@media (max-width: 1024px) { .dash-row { grid-template-columns: 1fr; } }
+@media (max-width: 767px) { .kpi-value { font-size: 18px; } #header { padding: 10px 12px; } }
+
+/* sidebar captions are links: keep them readable */
+#nav-sidebar .module caption a, #nav-sidebar .module th a { color: var(--primary); font-weight: 700; text-transform: uppercase; letter-spacing: .8px; font-size: 11px; }
+html[data-theme="dark"] #nav-sidebar .module caption a { color: var(--link-fg); }
+#nav-sidebar .module caption { padding: 10px 12px 4px; }
+
+/* dashboard takes the full width (no right column) */
+.school-dashboard-page #content { max-width: none; }
+.school-dashboard-page #content-main { float: none; width: auto; }
+.dash-table td bdi, .dash-actions bdi { unicode-bidi: isolate; }
+.dash-actions { list-style: none; padding: 0; margin: 0; }
+.dash-actions li { padding: 6px 0 6px 20px; border-bottom: 1px solid var(--hairline-color); font-size: 13px; background-position: 0 9px; }
+.dash-row-3 { grid-template-columns: 1fr 1fr; }
+.dashboard #content { width: auto; max-width: 1440px; }
+.dashboard .module table th, .dash-table th { width: auto; }

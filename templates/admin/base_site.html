@@ -1,0 +1,39 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="icon" href="{% if SCHOOL.logo_url %}{{ SCHOOL.logo_url }}{% else %}{% static 'img/favicon.svg' %}{% endif %}">
+  <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/admin-theme.css' %}">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}" class="brand">
+    {% if SCHOOL.logo_url %}
+      <img src="{{ SCHOOL.logo_url }}" alt="" class="brand-logo">
+    {% else %}
+      <span class="brand-icon"><i class="fa-solid fa-school"></i></span>
+    {% endif %}
+    <span class="brand-text">
+      <span class="brand-name">{{ SCHOOL.name_en|default:"School" }}</span>
+      <span class="brand-sub">Administration</span>
+    </span>
+  </a>
+</div>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block footer %}
+<div id="footer" class="admin-footer">
+  {{ SCHOOL.name_en|default:"School" }} · School Management System · {% now "Y" %}
+  · <a href="/">Open the main system</a>
+</div>
+{% endblock %}

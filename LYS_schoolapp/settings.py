@@ -66,7 +66,7 @@ if not DEBUG:
 
 INSTALLED_APPS = [
     # Django apps
-    'django.contrib.admin',
+    'core.admin_apps.SchoolAdminConfig',  # English admin site (replaces django.contrib.admin)
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
