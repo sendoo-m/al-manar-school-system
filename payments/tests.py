@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from core.tests.factories import TreasurySetup, make_academic_year, make_student, make_superuser
@@ -153,6 +153,7 @@ class SyncCommandTests(TestCase):
 
 
 class PaymentAccessTests(TestCase):
+    @override_settings(TRUSTED_ADMIN_USERNAMES=['admin'])
     def test_untrusted_superuser_blocked_from_payments(self):
         self.client.force_login(make_superuser(username='owner'))
         response = self.client.get(reverse('payments:payments_home'))

@@ -72,3 +72,24 @@ class SmokeCheckTests(TestCase):
         out = StringIO()
         call_command('smoke_check', stdout=out)  # يرفع CommandError عند وجود أي خطأ
         self.assertIn('أخطاء: 0', out.getvalue())
+
+
+class TrustedAdminSettingTests(TestCase):
+    """TRUSTED_ADMIN_USERNAMES: فارغة = كل superuser موثوق، وإلا فقط الأسماء المحددة."""
+
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+
+        self.boss = get_user_model().objects.create_superuser('principal', password='pass12345!')
+
+    def test_any_superuser_trusted_when_list_empty(self):
+        from core.permissions import is_trusted_admin
+
+        with self.settings(TRUSTED_ADMIN_USERNAMES=[]):
+            self.assertTrue(is_trusted_admin(self.boss))
+
+    def test_only_listed_superusers_trusted(self):
+        from core.permissions import is_trusted_admin
+
+        with self.settings(TRUSTED_ADMIN_USERNAMES=['sendoo']):
+            self.assertFalse(is_trusted_admin(self.boss))

@@ -53,7 +53,7 @@ from .models import (
     PaymentSettings,
 )
 
-TRUSTED_ADMIN_USERNAMES = ['sendoo', 'admin']
+from core.permissions import is_trusted_admin
 
 # ==============================================================================
 # 🔧 الدوال المساعدة والصلاحيات
@@ -120,7 +120,7 @@ def access_denied(request):
 
 def get_payment_permissions(user):
     # الحسابات الموثوقة → كل الصلاحيات بدون قيود
-    if user.is_superuser and user.username in TRUSTED_ADMIN_USERNAMES:
+    if is_trusted_admin(user):
         return {
             'can_add': True,
             'can_edit': True,
