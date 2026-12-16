@@ -129,3 +129,78 @@ class TreasuryAccessTests(TestCase):
     def test_trusted_superuser_has_access(self):
         self.client.force_login(make_superuser(username='admin'))
         self.assertEqual(self.client.get(reverse('treasury_management:dashboard')).status_code, 200)
+
+
+class TreasuryAdminTests(TestCase):
+    """English admin: balances never change outside approve/cancel; posted rows are locked."""
+
+    def setUp(self):
+        from django.utils import translation
+
+        self.user = make_superuser()
+        self.client.force_login(self.user)
+        self.t = TreasurySetup(opening=Decimal('1000'))
+        self.changelist = reverse('admin:treasury_management_transaction_changelist')
+        translation.activate('en')
+        self.addCleanup(translation.deactivate)
+
+    def test_changelist_is_english(self):
+        self.t.income('500', self.user, approve=False)
+        html = self.client.get(self.changelist).content.decode()
+        self.assertIn('Pending', html)
+        self.assertIn('Approve selected transactions', html)
+        self.assertIn('Income', html)          # choice label translated
+        self.assertNotIn('عملية مالية', html)  # model name translated
+
+    def test_approve_action_updates_balance(self):
+        trx = self.t.income('500', self.user, approve=False)
+        self.client.post(self.changelist, {'action': 'approve_selected', '_selected_action': [trx.pk]})
+        trx.refresh_from_db()
+        self.assertTrue(trx.is_approved)
+        self.assertEqual(self.t.balance, Decimal('1500'))
+
+    def test_cancel_action_reverses_balance(self):
+        trx = self.t.income('500', self.user)
+        self.assertEqual(self.t.balance, Decimal('1500'))
+        self.client.post(self.changelist, {'action': 'cancel_selected', '_selected_action': [trx.pk]})
+        trx.refresh_from_db()
+        self.assertTrue(trx.is_cancelled)
+        self.assertEqual(self.t.balance, Decimal('1000'))
+
+    def test_overdraft_reported_not_applied(self):
+        trx = Transaction.objects.create(
+            transaction_type='EXPENSE', treasury=self.t.treasury, account=self.t.expense_account,
+            amount=Decimal('5000'), description='x', created_by=self.user)
+        response = self.client.post(self.changelist, {'action': 'approve_selected', '_selected_action': [trx.pk]},
+                                    follow=True)
+        trx.refresh_from_db()
+        self.assertFalse(trx.is_approved)
+        self.assertEqual(self.t.balance, Decimal('1000'))
+        self.assertContains(response, 'Insufficient balance')
+
+    def test_approved_transaction_is_read_only_and_not_deletable(self):
+        trx = self.t.income('500', self.user)
+        change_url = reverse('admin:treasury_management_transaction_change', args=[trx.pk])
+        html = self.client.get(change_url).content.decode()
+        self.assertNotIn('name="amount"', html)
+        self.client.post(change_url, {'amount': '99999'})
+        trx.refresh_from_db()
+        self.assertEqual(trx.amount, Decimal('500'))
+        delete_url = reverse('admin:treasury_management_transaction_delete', args=[trx.pk])
+        self.assertEqual(self.client.post(delete_url, {'post': 'yes'}).status_code, 403)
+        self.assertTrue(Transaction.objects.filter(pk=trx.pk).exists())
+
+    def test_no_bulk_delete_action(self):
+        html = self.client.get(self.changelist).content.decode()
+        self.assertNotIn('value="delete_selected"', html)
+
+    def test_account_balance_read_only(self):
+        url = reverse('admin:treasury_management_account_change', args=[self.t.cash_account.pk])
+        html = self.client.get(url).content.decode()
+        self.assertNotIn('name="current_balance"', html)
+        self.assertNotIn('name="opening_balance"', html)
+
+    def test_treasury_with_transactions_cannot_be_deleted(self):
+        self.t.income('500', self.user)
+        url = reverse('admin:treasury_management_treasury_delete', args=[self.t.treasury.pk])
+        self.assertEqual(self.client.get(url).status_code, 403)

@@ -1,0 +1,456 @@
+#
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "إيرادات"
+msgstr "Revenue"
+
+msgid "مصروفات"
+msgstr "Expenses"
+
+msgid "أصول"
+msgstr "Assets"
+
+msgid "خصوم"
+msgstr "Liabilities"
+
+msgid "حقوق الملكية"
+msgstr "Equity"
+
+msgid "اسم التصنيف"
+msgstr "name"
+
+msgid "نوع التصنيف"
+msgstr "category type"
+
+msgid "التصنيف الرئيسي"
+msgstr "parent category"
+
+msgid "كود التصنيف"
+msgstr "code"
+
+msgid "الوصف"
+msgstr "description"
+
+msgid "نشط"
+msgstr "active"
+
+msgid "تصنيف الحساب"
+msgstr "account category"
+
+msgid "تصنيفات الحسابات"
+msgstr "account categories"
+
+msgid "التصنيف"
+msgstr "category"
+
+msgid "اسم الحساب"
+msgstr "account name"
+
+msgid "كود الحساب"
+msgstr "account code"
+
+msgid "وصف الحساب"
+msgstr "description"
+
+msgid "الرصيد الافتتاحي"
+msgstr "opening balance"
+
+msgid "الرصيد الحالي"
+msgstr "current balance"
+
+msgid "تاريخ الإنشاء"
+msgstr "created at"
+
+msgid "تاريخ التحديث"
+msgstr "updated at"
+
+msgid "حساب مالي"
+msgstr "account"
+
+msgid "الحسابات المالية"
+msgstr "accounts"
+
+msgid "اسم الخزنة"
+msgstr "treasury name"
+
+msgid "كود الخزنة"
+msgstr "treasury code"
+
+msgid "الحساب المالي"
+msgstr "ledger account"
+
+msgid "المسؤول"
+msgstr "responsible person"
+
+msgid "الموقع"
+msgstr "location"
+
+msgid "الحد الأقصى"
+msgstr "maximum limit"
+
+msgid "الحد الأدنى"
+msgstr "minimum limit"
+
+msgid "نشطة"
+msgstr "active"
+
+msgid "خزنة"
+msgstr "treasury"
+
+msgid "الخزائن"
+msgstr "treasuries"
+
+msgid "%(name)s - الرصيد: %(balance)s"
+msgstr "%(name)s - balance: %(balance)s"
+
+msgid "حساب الخزنة يجب أن يكون من نوع أصول."
+msgstr "The treasury account must be an asset account."
+
+msgid "إيراد"
+msgstr "Income"
+
+msgid "مصروف"
+msgstr "Expense"
+
+msgid "تحويل"
+msgstr "Transfer"
+
+msgid "مصروفات دراسية"
+msgstr "Tuition fees"
+
+msgid "إيرادات الباص"
+msgstr "Bus revenue"
+
+msgid "إيرادات الأنشطة"
+msgstr "Activities revenue"
+
+msgid "إيرادات الكتب"
+msgstr "Books revenue"
+
+msgid "إيرادات الزي"
+msgstr "Uniform revenue"
+
+msgid "إيراد آخر"
+msgstr "Other income"
+
+msgid "مصروف يومي"
+msgstr "Daily expense"
+
+msgid "مرتبات"
+msgstr "Salaries"
+
+msgid "صيانة"
+msgstr "Maintenance"
+
+msgid "مرافق"
+msgstr "Utilities"
+
+msgid "مستلزمات"
+msgstr "Supplies"
+
+msgid "نقل"
+msgstr "Transport"
+
+msgid "مصروف آخر"
+msgstr "Other expense"
+
+msgid "تحويل بين الخزائن"
+msgstr "Transfer between treasuries"
+
+msgid "تسوية / جرد"
+msgstr "Adjustment / count"
+
+msgid "نقدي"
+msgstr "Cash"
+
+msgid "تحويل بنكي"
+msgstr "Bank transfer"
+
+msgid "شيك"
+msgstr "Cheque"
+
+msgid "كارت ائتماني"
+msgstr "Credit card"
+
+msgid "أخرى"
+msgstr "Other"
+
+msgid "رقم العملية"
+msgstr "transaction number"
+
+msgid "مصدر العملية"
+msgstr "source"
+
+msgid "الخزنة"
+msgstr "treasury"
+
+msgid "الخزنة المحول إليها"
+msgstr "destination treasury"
+
+msgid "الحساب"
+msgstr "account"
+
+msgid "المبلغ"
+msgstr "amount"
+
+msgid "وصف العملية"
+msgstr "description"
+
+msgid "طريقة الدفع"
+msgstr "payment method"
+
+msgid "رقم المرجع"
+msgstr "reference number"
+
+msgid "ملاحظات"
+msgstr "notes"
+
+msgid "النموذج المرتبط"
+msgstr "related model"
+
+msgid "معرف السجل المرتبط"
+msgstr "related record ID"
+
+msgid "تاريخ العملية"
+msgstr "transaction date"
+
+msgid "العام الدراسي"
+msgstr "academic year"
+
+msgid "أنشأ بواسطة"
+msgstr "created by"
+
+msgid "اعتمد بواسطة"
+msgstr "approved by"
+
+msgid "تاريخ الاعتماد"
+msgstr "approved at"
+
+msgid "ألغيت بواسطة"
+msgstr "cancelled by"
+
+msgid "تاريخ الإلغاء"
+msgstr "cancelled at"
+
+msgid "معتمدة"
+msgstr "approved"
+
+msgid "ملغية"
+msgstr "cancelled"
+
+msgid "سبب الإلغاء"
+msgstr "cancellation reason"
+
+msgid "عملية مالية"
+msgstr "transaction"
+
+msgid "العمليات المالية"
+msgstr "transactions"
+
+msgid "المبلغ يجب أن يكون أكبر من صفر."
+msgstr "The amount must be greater than zero."
+
+msgid "عملية الإيراد يجب أن ترتبط بحساب من نوع إيرادات."
+msgstr "An income transaction must use a revenue account."
+
+msgid "عملية المصروف يجب أن ترتبط بحساب من نوع مصروفات."
+msgstr "An expense transaction must use an expense account."
+
+msgid "يجب اختيار الخزنة المحول إليها في عملية التحويل."
+msgstr "Choose the destination treasury for a transfer."
+
+msgid "لا يمكن التحويل إلى نفس الخزنة."
+msgstr "You cannot transfer to the same treasury."
+
+msgid "لا يمكن اعتماد عملية ملغية."
+msgstr "A cancelled transaction cannot be approved."
+
+msgid "يجب إدخال سبب الإلغاء."
+msgstr "A cancellation reason is required."
+
+msgid "الرصيد غير كافٍ في الخزنة."
+msgstr "Insufficient balance in the treasury."
+
+msgid "يجب تحديد الخزنة المحول إليها."
+msgstr "The destination treasury is required."
+
+msgid "الرصيد غير كافٍ في الخزنة المحول منها."
+msgstr "Insufficient balance in the source treasury."
+
+msgid "لا يمكن عكس تحويل بدون خزنة محول إليها."
+msgstr "A transfer without a destination treasury cannot be reversed."
+
+msgid "الحساب المرتبط"
+msgstr "linked account"
+
+msgid "الميزانية الشهرية"
+msgstr "monthly budget"
+
+msgid "تصنيف المصروفات"
+msgstr "expense category"
+
+msgid "تصنيفات المصروفات"
+msgstr "expense categories"
+
+msgid "تصنيف المصروفات يجب أن يرتبط بحساب من نوع مصروفات."
+msgstr "An expense category must be linked to an expense account."
+
+msgid "دعاية"
+msgstr "Advertising"
+
+msgid "رقم المصروف"
+msgstr "expense number"
+
+msgid "نوع المصروف"
+msgstr "expense type"
+
+msgid "وصف المصروف"
+msgstr "description"
+
+msgid "اسم المورد"
+msgstr "vendor"
+
+msgid "رقم الفاتورة"
+msgstr "invoice number"
+
+msgid "تاريخ المصروف"
+msgstr "expense date"
+
+msgid "العملية المالية"
+msgstr "transaction"
+
+msgid "معتمد"
+msgstr "approved"
+
+msgid "المصروفات اليومية"
+msgstr "daily expenses"
+
+msgid "تاريخ اللقطة"
+msgstr "snapshot date"
+
+msgid "الرصيد الختامي"
+msgstr "closing balance"
+
+msgid "إجمالي الإيرادات"
+msgstr "total income"
+
+msgid "عدد العمليات"
+msgstr "transactions count"
+
+msgid "لقطة الخزنة اليومية"
+msgstr "daily treasury snapshot"
+
+msgid "لقطات الخزنة اليومية"
+msgstr "daily treasury snapshots"
+
+msgid "تاريخ القفل"
+msgstr "closing date"
+
+msgid "رصيد بداية اليوم"
+msgstr "opening balance"
+
+msgid "إجمالي الداخل"
+msgstr "total in"
+
+msgid "إجمالي الخارج"
+msgstr "total out"
+
+msgid "رصيد نهاية اليوم"
+msgstr "closing balance"
+
+msgid "أغلق بواسطة"
+msgstr "closed by"
+
+msgid "وقت القفل"
+msgstr "closed at"
+
+msgid "قفل يومية"
+msgstr "daily closing"
+
+msgid "قفل اليوميات"
+msgstr "daily closings"
+
+msgid "تاريخ الجرد"
+msgstr "count date"
+
+msgid "الرصيد الدفتري"
+msgstr "book balance"
+
+msgid "الرصيد الفعلي"
+msgstr "counted balance"
+
+msgid "الفرق"
+msgstr "difference"
+
+msgid "سبب الفرق"
+msgstr "reason for difference"
+
+msgid "تم الجرد بواسطة"
+msgstr "counted by"
+
+msgid "تم الاعتماد بواسطة"
+msgstr "approved by"
+
+msgid "جرد خزنة"
+msgstr "treasury count"
+
+msgid "جرد الخزائن"
+msgstr "treasury counts"
+
+msgid "%(treasury)s - %(date)s - فرق: %(diff)s"
+msgstr "%(treasury)s - %(date)s - difference: %(diff)s"
+
+msgid "عملية دفع طالب"
+msgstr "student payment link"
+
+msgid "عمليات دفع الطلاب"
+msgstr "student payment links"
+
+msgid "العملة"
+msgstr "currency"
+
+msgid "أقل مبلغ دفع"
+msgstr "minimum payment"
+
+msgid "أكبر مبلغ دفع"
+msgstr "maximum payment"
+
+msgid "يتطلب اعتماد العمليات"
+msgstr "require approval"
+
+msgid "تفعيل التنبيهات"
+msgstr "enable notifications"
+
+msgid "العربية"
+msgstr "Arabic"
+
+msgid "لغة التقارير"
+msgstr "report language"
+
+msgid "تنسيق التاريخ"
+msgstr "date format"
+
+msgid "آخر تحديث"
+msgstr "last updated"
+
+msgid "آخر تعديل بواسطة"
+msgstr "last updated by"
+
+msgid "إعدادات الخزينة"
+msgstr "treasury settings"
+
+msgid "إدارة الخزنة والحسابات"
+msgstr "Treasury"
+
+msgctxt "treasury"
+msgid "نوع العملية"
+msgstr "transaction type"
+
+msgctxt "treasury"
+msgid "إجمالي المصروفات"
+msgstr "total expenses"

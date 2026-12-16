@@ -70,7 +70,6 @@ class Wrapper(cst.CSTTransformer):
         name = cst.Module([]).code_for_node(node.func)
         if name in ('_', 'gettext', 'gettext_lazy', 'ngettext', 'print') or name.startswith(('logger.', 'logging.')):
             self.skip_depth += 1
-            node._skip_marker = True  # noqa
 
     def leave_Call(self, original, updated):
         name = cst.Module([]).code_for_node(original.func)
@@ -82,7 +81,8 @@ class Wrapper(cst.CSTTransformer):
     def _is_choices_assign(self, node):
         for t in node.targets:
             code = cst.Module([]).code_for_node(t.target)
-            if 'CHOICES' in code.upper():
+            upper = code.upper()
+            if 'CHOICES' in upper or upper.endswith(('_TYPES', 'TYPES', '_STATUSES', '_METHODS', '_LEVELS')):
                 return True
         return False
 
@@ -93,6 +93,13 @@ class Wrapper(cst.CSTTransformer):
     def leave_Assign(self, original, updated):
         if self._is_choices_assign(original):
             self.in_choices -= 1
+        # class Meta: verbose_name = '...' / verbose_name_plural = '...'
+        if (self.mode == 'models' and not self.skip_depth and len(original.targets) == 1
+                and isinstance(original.targets[0].target, cst.Name)
+                and original.targets[0].target.value in ('verbose_name', 'verbose_name_plural')
+                and is_arabic_literal(original.value)):
+            self.count += 1
+            return updated.with_changes(value=wrap(original.value))
         return updated
 
     def visit_Arg(self, node):

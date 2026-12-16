@@ -162,3 +162,61 @@ class PaymentAccessTests(TestCase):
     def test_trusted_admin_can_open_payments(self):
         self.client.force_login(make_superuser(username=TRUSTED_ADMIN))
         self.assertEqual(self.client.get(reverse('payments:payments_home')).status_code, 200)
+
+
+class PaymentsAdminTests(TestCase):
+    """Admin payments keep the tuition, the receipts and the treasury in step."""
+
+    def setUp(self):
+        from django.utils import translation
+
+        self.user = make_superuser(username=TRUSTED_ADMIN)
+        self.client.force_login(self.user)
+        self.t = TreasurySetup(opening=Decimal('1000'))
+        self.tuition = Tuition.objects.create(
+            student=make_student(), academic_year=make_academic_year(), fee_type='TUITION',
+            installment_number=1, amount_tuition=Decimal('2000'))
+        translation.activate('en')
+        self.addCleanup(translation.deactivate)
+
+    def add_payment(self, amount):
+        return self.client.post(reverse('admin:payments_paymentrecord_add'), {
+            'tuition': self.tuition.pk, 'amount_paid': amount, 'payment_method': 'cash',
+            'payment_user': '', 'notes': '',
+        })
+
+    def test_tuition_changelist_is_english(self):
+        html = self.client.get(reverse('admin:payments_tuition_changelist')).content.decode()
+        self.assertIn('Installments', html)
+        self.assertIn('Pending', html)
+
+    def test_admin_payment_updates_tuition_and_treasury(self):
+        response = self.add_payment('500')
+        self.assertEqual(response.status_code, 302)
+        self.tuition.refresh_from_db()
+        self.assertEqual(self.tuition.amount_paid, Decimal('500'))
+        self.assertEqual(self.tuition.payment_status, 'PARTIALLY_PAID')
+        self.assertEqual(self.t.balance, Decimal('1500'))
+
+    def test_overpayment_rejected(self):
+        response = self.add_payment('2500')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'exceeds what is left')
+        self.assertFalse(PaymentRecord.objects.exists())
+        self.assertEqual(self.t.balance, Decimal('1000'))
+
+    def test_deleting_payment_reverses_treasury_and_tuition(self):
+        self.add_payment('500')
+        record = PaymentRecord.objects.get()
+        with self.captureOnCommitCallbacks(execute=True):  # the treasury reversal runs on commit
+            self.client.post(reverse('admin:payments_paymentrecord_delete', args=[record.pk]), {'post': 'yes'})
+        self.tuition.refresh_from_db()
+        self.assertEqual(self.tuition.amount_paid, Decimal('0'))
+        self.assertEqual(self.t.balance, Decimal('1000'))
+
+    def test_paid_amount_not_editable_and_paid_tuition_not_deletable(self):
+        self.add_payment('500')
+        url = reverse('admin:payments_tuition_change', args=[self.tuition.pk])
+        self.assertNotIn('name="amount_paid"', self.client.get(url).content.decode())
+        delete_url = reverse('admin:payments_tuition_delete', args=[self.tuition.pk])
+        self.assertEqual(self.client.get(delete_url).status_code, 403)

@@ -1,0 +1,199 @@
+#
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "معلق"
+msgstr "Pending"
+
+msgid "مدفوع"
+msgstr "Paid"
+
+msgid "مدفوع جزئياً"
+msgstr "Partially paid"
+
+msgid "متأخر"
+msgstr "Overdue"
+
+msgid "ملغي"
+msgstr "Cancelled"
+
+msgid "نقدي"
+msgstr "Cash"
+
+msgid "تحويل بنكي"
+msgstr "Bank transfer"
+
+msgid "بطاقة ائتمان"
+msgstr "Credit card"
+
+msgid "شيك"
+msgstr "Cheque"
+
+msgid "مصروفات دراسية"
+msgstr "Tuition fees"
+
+msgid "مصروفات كتب"
+msgstr "Book fees"
+
+msgid "مصروفات ملابس"
+msgstr "Uniform fees"
+
+msgid "مصروفات نقل"
+msgstr "Transport fees"
+
+msgid "مصروفات وجبات"
+msgstr "Meal fees"
+
+msgid "مصروفات أنشطة"
+msgstr "Activity fees"
+
+msgid "رسوم تسجيل"
+msgstr "Registration fees"
+
+msgid "مصروفات أخرى"
+msgstr "Other fees"
+
+msgid "الطالب"
+msgstr "student"
+
+msgid "العام الدراسي"
+msgstr "academic year"
+
+msgid "نوع المصروفات"
+msgstr "fee type"
+
+msgid "اسم المصروفات"
+msgstr "fee name"
+
+msgid "رقم القسط"
+msgstr "installment number"
+
+msgid "مبلغ القسط المطلوب"
+msgstr "installment amount"
+
+msgid "المبلغ المدفوع"
+msgstr "amount paid"
+
+msgid "الخصم المطبق"
+msgstr "applied discount"
+
+msgid "مبلغ الخصم"
+msgstr "discount amount"
+
+msgid "طريقة الدفع"
+msgstr "payment method"
+
+msgid "حالة الدفع"
+msgstr "payment status"
+
+msgid "تاريخ الدفع"
+msgstr "payment date"
+
+msgid "تاريخ الاستحقاق"
+msgstr "due date"
+
+msgid "رقم الإيصال"
+msgstr "receipt number"
+
+msgid "ملاحظات"
+msgstr "notes"
+
+msgid "المحاسب"
+msgstr "cashier"
+
+msgid "تاريخ الإنشاء"
+msgstr "created at"
+
+msgid "تاريخ التحديث"
+msgstr "updated at"
+
+msgid "قسط مدرسي"
+msgstr "installment"
+
+msgid "أقساط مدرسية"
+msgstr "installments"
+
+msgid "طالب غير محدد"
+msgstr "Unknown student"
+
+msgid "%(student)s - %(fee)s - قسط #%(number)s"
+msgstr "%(student)s - %(fee)s - installment #%(number)s"
+
+msgid "القسط"
+msgstr "installment"
+
+msgid "سجل دفع"
+msgstr "payment record"
+
+msgid "سجلات الدفع"
+msgstr "payment records"
+
+msgid "%(tuition)s - %(amount)s ج.م"
+msgstr "%(tuition)s - %(amount)s EGP"
+
+msgid "نسبة الخصم"
+msgstr "discount percentage"
+
+msgid "سبب الخصم"
+msgstr "reason"
+
+msgid "نشط"
+msgstr "active"
+
+msgid "خصم"
+msgstr "discount"
+
+msgid "خصومات"
+msgstr "discounts"
+
+msgid "غير محدد"
+msgstr "Not specified"
+
+msgid "%(student)s - خصم %(amount)s ج.م"
+msgstr "%(student)s - discount %(amount)s EGP"
+
+msgid "اسم المدرسة بالعربية"
+msgstr "school name (Arabic)"
+
+msgid "اسم المدرسة بالإنجليزية"
+msgstr "school name (English)"
+
+msgid "بادئة رقم الإيصال"
+msgstr "receipt number prefix"
+
+msgid "نص أسفل الإيصال"
+msgstr "receipt footer text"
+
+msgid "طريقة الدفع الافتراضية"
+msgstr "default payment method"
+
+msgid "هدف التحصيل اليومي"
+msgstr "daily collection target"
+
+msgid "هدف التحصيل الشهري"
+msgstr "monthly collection target"
+
+msgid "السماح بدفع مبلغ أكبر من المطلوب"
+msgstr "allow overpayment"
+
+msgid "توليد رقم الإيصال تلقائيًا"
+msgstr "generate receipt numbers automatically"
+
+msgid "إظهار اسم المدرسة في الإيصال"
+msgstr "show school name on receipt"
+
+msgid "إظهار سجل الدفعات في الإيصال"
+msgstr "show payment history on receipt"
+
+msgid "آخر تحديث"
+msgstr "last updated"
+
+msgid "إعدادات المدفوعات"
+msgstr "payment settings"
+
+msgid "المدفوعات والأقساط"
+msgstr "Payments & Fees"
