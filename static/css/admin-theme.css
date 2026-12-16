@@ -138,3 +138,6 @@ html[data-theme="dark"] #nav-sidebar .module caption a { color: var(--link-fg); 
 .dash-row-3 { grid-template-columns: 1fr 1fr; }
 .dashboard #content { width: auto; max-width: 1440px; }
 .dashboard .module table th, .dash-table th { width: auto; }
+#nav-sidebar .current-app .section:link, #nav-sidebar .current-app .section:visited { color: var(--secondary); }
+#nav-sidebar .current-app caption { background: var(--selected-bg); }
+html[data-theme="dark"] #nav-sidebar .current-app .section:link { color: var(--link-fg); }
