@@ -17,3 +17,5 @@ python-docx==1.2.0
 whitenoise==6.9.0
 gunicorn==23.0.0
 # PostgreSQL (اختياري): psycopg[binary]==3.2.9
+arabic-reshaper==3.0.0
+python-bidi==0.6.6

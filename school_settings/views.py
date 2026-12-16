@@ -2111,14 +2111,19 @@ def export_grades_to_pdf(grades):
     from django.http import HttpResponse
     import io
     
+    from reportlab.lib.styles import ParagraphStyle
+    from payments.pdf_utils import ar, get_fonts
+
+    font_regular, font_bold = get_fonts()
     buffer = io.BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=landscape(A4))
     
     # إعداد الأنماط
     styles = getSampleStyleSheet()
+    title_style = ParagraphStyle('ArTitle', parent=styles['Title'], fontName=font_bold)
     
     # عنوان التقرير
-    title = Paragraph("تقرير الصفوف الدراسية", styles['Title'])
+    title = Paragraph(ar("تقرير الصفوف الدراسية"), title_style)
     
     # إعداد البيانات للجدول
     data = [['المرحلة التعليمية', 'الصف الدراسي', 'رقم الصف', 'عدد الطلاب', 'الحالة']]
@@ -2131,6 +2136,7 @@ def export_grades_to_pdf(grades):
             str(grade.students_count),
             'نشط' if grade.is_active else 'غير نشط'
         ])
+    data = [[ar(cell) for cell in reversed(row)] for row in data]
     
     # إنشاء الجدول
     table = Table(data)
@@ -2138,7 +2144,8 @@ def export_grades_to_pdf(grades):
         ('BACKGROUND', (0, 0), (-1, 0), colors.grey),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTNAME', (0, 0), (-1, 0), font_bold),
+        ('FONTNAME', (0, 1), (-1, -1), font_regular),
         ('FONTSIZE', (0, 0), (-1, 0), 12),
         ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
         ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
@@ -3828,11 +3835,11 @@ def system_settings(request):
         except Exception as e:
             # إنشاء إعدادات افتراضية عند فشل الوصول
             settings_obj = type('SystemSettings', (), {
-                'school_name': 'مدرسة المنار',
-                'school_name_en': 'Al-Manar School',
+                'school_name': 'المدرسة',
+                'school_name_en': 'School',
                 'school_address': 'العنوان غير محدد',
                 'school_phone': 'غير محدد',
-                'school_email': 'info@almanar.edu',
+                'school_email': '',
                 'currency_symbol': 'ج.م',
                 'currency_name': 'جنيه مصري',
                 'system_language': 'ar',
