@@ -133,3 +133,90 @@ class StockViewTests(TestCase):
         for name in ('books_list', 'receipts_list', 'distributions_list'):
             with self.subTest(name=name):
                 self.assertEqual(self.client.get(reverse(f'books_inventory:{name}')).status_code, 200)
+
+
+def admin_post_data(response):
+    """Build POST data from an admin add/change page (main form + inline formsets)."""
+    data = {}
+
+    def add_form(form):
+        for name, field in form.fields.items():
+            value = form[name].value()
+            if value is None:
+                continue
+            key = form.add_prefix(name)
+            if isinstance(value, (list, tuple)):
+                data[key] = [str(v) for v in value]
+            elif isinstance(value, bool):
+                if value:
+                    data[key] = 'on'
+            else:
+                data[key] = str(value)
+
+    add_form(response.context['adminform'].form)
+    for inline in response.context['inline_admin_formsets']:
+        formset = inline.formset
+        for key, value in formset.management_form.initial.items():
+            data[formset.add_prefix(key)] = value
+        for form in formset.forms:
+            add_form(form)
+    return data
+
+
+class InventoryAdminTests(TestCase):
+    """The English admin must keep stock consistent: stock only moves through items."""
+
+    def setUp(self):
+        self.admin = make_superuser()
+        self.client.force_login(self.admin)
+        self.book = make_book(minimum_stock_level=5)
+        self.supplier = make_supplier()
+        self.student = make_student()
+
+    def test_admin_is_english_and_stock_fields_read_only(self):
+        url = reverse('admin:books_inventory_book_change', args=[self.book.pk])
+        response = self.client.get(url)
+        self.assertContains(response, 'Stock changes only through stock receipts')
+        form = response.context['adminform'].form
+        for field in ('total_stock', 'available_stock', 'distributed_count', 'damaged_count'):
+            self.assertNotIn(field, form.fields)
+        changelist = self.client.get(reverse('admin:books_inventory_book_changelist'))
+        self.assertContains(changelist, 'Out of stock')
+
+    def test_receipt_inline_adds_stock_once(self):
+        receipt = StockReceipt.objects.create(receipt_number='R-ADM-1', supplier=self.supplier,
+                                              receipt_type='BOOKS', received_by=self.admin)
+        url = reverse('admin:books_inventory_stockreceipt_change', args=[receipt.pk])
+        data = admin_post_data(self.client.get(url))
+        data.update({'book_items-TOTAL_FORMS': '1', 'book_items-0-book': str(self.book.pk),
+                     'book_items-0-quantity_received': '20', 'book_items-0-quantity_damaged': '2',
+                     'book_items-0-unit_cost': '10', '_save': 'Save'})
+        response = self.client.post(url, data)
+        self.assertEqual(response.status_code, 302, getattr(response, 'context', None) and
+                         response.context['adminform'].form.errors)
+        self.assertEqual(stock(self.book), (20, 0, 2, 18))
+        # saving the receipt again must not add the stock a second time
+        data = admin_post_data(self.client.get(url))
+        data['_save'] = 'Save'
+        self.client.post(url, data)
+        self.assertEqual(stock(self.book), (20, 0, 2, 18))
+
+    def test_distribution_inline_refuses_more_than_available(self):
+        receipt = StockReceipt.objects.create(receipt_number='R-ADM-2', supplier=self.supplier,
+                                              receipt_type='BOOKS', received_by=self.admin)
+        BookReceiptItem.objects.create(receipt=receipt, book=self.book, quantity_received=3, unit_cost=Decimal('1'))
+        distribution = StudentDistribution.objects.create(student=self.student, distributed_by=self.admin)
+        url = reverse('admin:books_inventory_studentdistribution_change', args=[distribution.pk])
+        data = admin_post_data(self.client.get(url))
+        data.update({'book_items-TOTAL_FORMS': '1', 'book_items-0-book': str(self.book.pk),
+                     'book_items-0-quantity_requested': '5', 'book_items-0-quantity_distributed': '5',
+                     'book_items-0-is_distributed': 'on', '_save': 'Save'})
+        response = self.client.post(url, data)
+        self.assertEqual(response.status_code, 200)  # form redisplayed with the error
+        self.assertContains(response, 'Only 3 of')
+        self.assertEqual(stock(self.book), (3, 0, 0, 3))
+
+        data['book_items-0-quantity_distributed'] = '2'
+        response = self.client.post(url, data)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(stock(self.book), (3, 2, 0, 1))

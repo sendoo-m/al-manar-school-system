@@ -75,3 +75,37 @@ class LoginNextRedirectTests(TestCase):
         )
         self.assertEqual(response.status_code, 302)
         self.assertNotIn('evil.example.com', response['Location'])
+
+
+class UserAdminTests(TestCase):
+    """Only superusers manage superuser status and groups; role groups keep their Arabic names."""
+
+    def test_manager_cannot_grant_superuser(self):
+        from school_settings.models import SystemRole
+
+        manager = make_user(username='manager1', is_staff=True)
+        SystemRole.objects.create(user=manager, role='SCHOOL_MANAGER', is_active=True)
+        target = make_user(username='clerk1')
+        self.client.force_login(manager)
+        response = self.client.get(reverse('admin:account_user_change', args=[target.pk]))
+        if response.status_code == 200:
+            form = response.context['adminform'].form
+            self.assertNotIn('is_superuser', form.fields)
+            self.assertNotIn('groups', form.fields)
+
+    def test_role_assigns_arabic_group_name(self):
+        from django.contrib.auth.models import Group
+        from school_settings.models import SystemRole
+
+        from account.admin import CustomUserAdmin
+
+        user = make_user(username='acc1')
+        role = SystemRole.objects.create(user=user, role='ACCOUNTANT', is_active=True)
+        CustomUserAdmin(get_user_model(), None).assign_user_permissions(role)
+        self.assertTrue(Group.objects.filter(name='موظف الحسابات', user=user).exists())
+
+    def test_user_admin_english(self):
+        self.client.force_login(make_superuser())
+        response = self.client.get(reverse('admin:account_user_changelist'))
+        self.assertContains(response, 'Role')
+        self.assertNotContains(response, 'الدور')
