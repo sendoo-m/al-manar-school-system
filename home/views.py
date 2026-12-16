@@ -12,12 +12,15 @@ from django.db.models import Count, Q
 from datetime import datetime, timedelta
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+import logging
 
 # Import Models and Forms
 from .forms import CustomUserCreationForm, UserEditForm
 from school_settings.models import SystemRole
 
 # Import Decorators
+logger = logging.getLogger(__name__)
+
 from .decorators import (
     system_admin_required, 
     school_manager_required, 
@@ -248,22 +251,16 @@ def get_real_statistics():
             active_students = 0
         
         # إحصائيات الصفوف
-        try:
-            from school_settings.models import SchoolClass
-            total_classes = SchoolClass.objects.count()
-        except (ImportError, AttributeError):
-            try:
-                from school_settings.models import GradeLevel
-                total_classes = GradeLevel.objects.count()
-            except (ImportError, AttributeError):
-                total_classes = 0
+        from school_settings.models import GradeLevel
+        total_classes = GradeLevel.objects.count()
         
         # إحصائيات المالية
         try:
-            from payments.models import Payment
-            
-            total_payments = Payment.objects.count()
-            paid_payments = Payment.objects.filter(status='PAID').count()
+            from payments.models import Tuition
+
+            active_tuitions = Tuition.objects.exclude(payment_status='CANCELLED')
+            total_payments = active_tuitions.count()
+            paid_payments = active_tuitions.filter(payment_status='PAID').count()
             
             if total_payments > 0:
                 collection_rate = (paid_payments / total_payments) * 100
@@ -298,7 +295,7 @@ def get_real_statistics():
         }
         
     except Exception as e:
-        print(f"خطأ في الإحصائيات: {e}")
+        logger.exception("خطأ في الإحصائيات: %s", e)
         return {
             'total_users': 0,
             'active_users': 0,
@@ -373,17 +370,17 @@ def get_recent_activities():
     except ImportError:
         pass
     except Exception as e:
-        print(f"خطأ في جلب الطلاب: {e}")
+        logger.exception("خطأ في جلب الطلاب: %s", e)
     
     try:
         # أحدث المدفوعات
-        from payments.models import Payment
-        recent_payments = Payment.objects.filter(
-            created_at__gte=now - timedelta(days=7)
-        ).order_by('-created_at')[:3]
-        
+        from payments.models import PaymentRecord
+        recent_payments = PaymentRecord.objects.filter(
+            payment_date__gte=now - timedelta(days=7)
+        ).select_related('tuition__student').order_by('-payment_date')[:3]
+
         for payment in recent_payments:
-            time_diff = now - payment.created_at
+            time_diff = now - payment.payment_date
             if time_diff.days == 0:
                 if time_diff.seconds < 3600:
                     time_str = f"منذ {time_diff.seconds // 60} دقيقة"
@@ -395,7 +392,7 @@ def get_recent_activities():
             activities.append({
                 'type': 'payment_made',
                 'title': 'دفع قسط',
-                'description': f'تم دفع مبلغ {payment.amount} جنيه للطالب {payment.student.name}',
+                'description': f'تم دفع مبلغ {payment.amount_paid} جنيه للطالب {payment.tuition.student.name}',
                 'time': time_str,
                 'icon': 'fa-credit-card',
                 'color': 'warning'
@@ -403,7 +400,7 @@ def get_recent_activities():
     except ImportError:
         pass
     except Exception as e:
-        print(f"خطأ في جلب المدفوعات: {e}")
+        logger.exception("خطأ في جلب المدفوعات: %s", e)
     
     try:
         # أحدث العمليات المالية في الخزينة
@@ -422,7 +419,7 @@ def get_recent_activities():
             else:
                 time_str = f"منذ {time_diff.days} يوم"
             
-            transaction_type = "إيداع" if transaction.transaction_type == 'DEPOSIT' else "سحب"
+            transaction_type = transaction.get_transaction_type_display()
             
             activities.append({
                 'type': 'treasury_transaction',
@@ -435,7 +432,7 @@ def get_recent_activities():
     except ImportError:
         pass
     except Exception as e:
-        print(f"خطأ في جلب المعاملات: {e}")
+        logger.exception("خطأ في جلب المعاملات: %s", e)
     
     # إذا لم توجد أنشطة حقيقية، أضف بعض البيانات الافتراضية
     if not activities:
@@ -467,10 +464,10 @@ def get_system_alerts():
     
     try:
         # تحقق من الأقساط المتأخرة
-        from payments.models import Payment
-        
-        overdue_payments = Payment.objects.filter(
-            status='PENDING',
+        from payments.models import Tuition
+
+        overdue_payments = Tuition.objects.filter(
+            payment_status__in=['PENDING', 'PARTIALLY_PAID', 'OVERDUE'],
             due_date__lt=timezone.now().date()
         ).count()
         
@@ -482,7 +479,7 @@ def get_system_alerts():
                 'description': 'يوجد دفعات مستحقة لم يتم تحصيلها بعد'
             })
     except (ImportError, Exception) as e:
-        print(f"تنبيه: لا يمكن فحص المدفوعات المتأخرة - {e}")
+        logger.warning("لا يمكن فحص المدفوعات المتأخرة: %s", e)
     
     try:
         # تحقق من المستخدمين غير النشطين
@@ -496,14 +493,17 @@ def get_system_alerts():
                 'description': 'يوجد مستخدمين معطلين في النظام'
             })
     except Exception as e:
-        print(f"خطأ في فحص المستخدمين: {e}")
+        logger.exception("خطأ في فحص المستخدمين: %s", e)
     
     try:
         # تحقق من رصيد الخزينة المنخفض
         from treasury_management.models import Treasury
         
-        low_balance_treasuries = Treasury.objects.filter(
-            current_balance__lt=1000
+        from django.db.models import F
+
+        # الرصيد محفوظ في حساب الخزنة (Treasury.account.current_balance)
+        low_balance_treasuries = Treasury.objects.filter(is_active=True).filter(
+            Q(account__current_balance__lt=F('min_limit')) | Q(account__current_balance__lt=1000)
         ).count()
         
         if low_balance_treasuries > 0:
@@ -513,9 +513,9 @@ def get_system_alerts():
                 'title': f'{low_balance_treasuries} خزينة برصيد منخفض',
                 'description': 'توجد خزائن برصيد أقل من 1000 جنيه'
             })
-    except (ImportError, Exception):
-        pass
-    
+    except Exception as e:
+        logger.exception("خطأ في فحص أرصدة الخزائن: %s", e)
+
     # معلومات النظام الإيجابية
     alerts.append({
         'type': 'success',

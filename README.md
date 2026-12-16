@@ -13,7 +13,7 @@
 
 **نظام إدارة مدرسي شامل ومتطور مبني بـ Django**
 
-[العربية](#arabic) • [English](#english) •)
+[العربية](#arabic) • [English](#english) • [التشغيل](#setup)
 
 </div>
 
@@ -137,6 +137,60 @@ Modern browser (Chrome, Firefox, Safari, Edge)
 
 
 **⭐ If you like the project, don't forget to star it! ⭐**
+
+</div>
+
+---
+
+<div id="setup">
+
+## 🚀 التشغيل والتثبيت | Setup
+
+### التشغيل المحلي (تطوير)
+
+```bash
+python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+### تجهيز نسخة لمدرسة جديدة (بيع / إيجار)
+
+النظام أصبح **White-label**: اسم المدرسة وشعارها يُقرآن من «إعدادات النظام» ويظهران تلقائياً في كل الصفحات.
+
+```bash
+cp .env.example .env          # اضبط DJANGO_DEBUG=False و DJANGO_SECRET_KEY و DJANGO_ALLOWED_HOSTS
+python manage.py migrate
+python manage.py setup_school --name "مدرسة النور" --name-en "Al-Noor School" --phone 0123456789
+python manage.py createsuperuser
+python manage.py collectstatic --noinput
+gunicorn LYS_schoolapp.wsgi:application --bind 0.0.0.0:8000
+```
+
+ثم ارفع شعار المدرسة من شاشة «إعدادات النظام».
+
+### الفحص والاختبارات
+
+```bash
+python manage.py test           # اختبارات الوحدات وتدفق الربط بين التطبيقات
+python manage.py smoke_check    # يفتح كل صفحات النظام ويبلّغ عن أي خطأ
+```
+
+> ⚠️ ملف `db.sqlite3` الموجود في المستودع بيانات تجريبية للعرض فقط. استخدم قاعدة بيانات جديدة لكل مدرسة.
+
+### متغيرات البيئة
+
+| المتغير | الوصف |
+|---|---|
+| `DJANGO_DEBUG` | `True` للتطوير، `False` للإنتاج |
+| `DJANGO_SECRET_KEY` | مفتاح سري (إجباري في الإنتاج) |
+| `DJANGO_ALLOWED_HOSTS` | النطاقات المسموح بها مفصولة بفاصلة |
+| `DB_ENGINE` | `sqlite` (افتراضي) أو `postgresql` |
+| `SQLITE_PATH` | مسار ملف SQLite |
+| `EMAIL_*` | إعدادات البريد الإلكتروني |
 
 </div>
 

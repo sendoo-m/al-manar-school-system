@@ -2238,8 +2238,17 @@ def upgrade_students_wizard(request):
             # عرض المعاينة
             try:
                 preview_data = upgrade_manager.get_upgrade_preview()
+                upgrade_count = sum(
+                    d.get('student_count', 0) for d in preview_data.values() if d.get('action') == 'upgrade'
+                )
+                graduate_count = sum(
+                    d.get('student_count', 0) for d in preview_data.values() if d.get('action') != 'upgrade'
+                )
                 context = {
                     'preview_data': preview_data,
+                    'upgrade_count': upgrade_count,
+                    'graduate_count': graduate_count,
+                    'total_students': upgrade_count + graduate_count,
                     'can_upgrade': can_upgrade,
                     'title': 'معاينة ترقية الطلاب'
                 }

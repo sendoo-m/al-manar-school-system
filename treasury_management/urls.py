@@ -11,7 +11,7 @@ urlpatterns = [
     # 🏠 الصفحات الرئيسية ولوحة التحكم
     # ===================================
     path('', views.dashboard, name='dashboard'),
-    path('dashboard/', views.dashboard, name='dashboard'),
+    path('dashboard/', views.dashboard, name='dashboard_page'),
     path('dashboard-api/', views.dashboard_api, name='dashboard_api'),
     path('daily-summary/', views.daily_summary, name='daily_summary'),
     path('access-denied/', views.access_denied, name='access_denied'),
@@ -74,7 +74,7 @@ urlpatterns = [
 
     # صفحة تفاصيل عادية
     path('account-categories/<int:pk>/', views.account_category_detail, name='account_category_detail'),
-    path('account-category-detail/<int:category_id>/', views.account_category_detail_ajax, name='account_category_detail_ajax'),
+    path('account-category-detail/<int:category_id>/', views.account_category_detail_ajax, name='account_category_detail_ajax_old'),
     # AJAX منفصل حتى لا يتعارض مع صفحة التفاصيل
     path('ajax/account-category/<int:category_id>/', views.account_category_detail_ajax, name='account_category_detail_ajax'),
 
@@ -87,7 +87,7 @@ urlpatterns = [
     path('expenses/<int:pk>/approve/', views.approve_expense, name='approve_expense'),
 
     path('expenses/<int:pk>/', views.expense_detail, name='expense_detail'),
-    path('expense-detail-ajax/<int:pk>/', views.expense_detail_ajax, name='expense_detail_ajax'),
+    path('expense-detail-ajax/<int:expense_id>/', views.expense_detail_ajax, name='expense_detail_ajax_old'),
 
     # مسار قديم للتوافق مع القوالب القديمة
     path('approve-expense/<int:pk>/', views.approve_expense, name='approve_expense_old'),
@@ -102,7 +102,6 @@ urlpatterns = [
     name='expense_category_detail_ajax'
 ),
     path('expense-detail/<int:expense_id>/', views.expense_detail_ajax, name='expense_detail_ajax'),
-    path('expense-category-detail/<int:category_id>/', views.expense_category_detail_ajax, name='expense_category_detail_ajax'),
     # ===================================
     # 📈 التقارير والملخصات
     # ===================================
@@ -133,7 +132,6 @@ urlpatterns = [
     path('analytics/', views.analytics_dashboard, name='analytics_dashboard'),
     path('advanced-reports/', views.financial_reports_advanced, name='financial_reports_advanced'),
     path('budget-planning/', views.budget_planning, name='budget_planning'),
-    path('backup-restore/', views.backup_restore, name='backup_restore'),
     path('backup-restore/download/<str:filename>/', views.download_backup, name='download_backup'),
     path('daily-closing/', views.daily_closing, name='daily_closing'),
     path('daily-closing/<int:pk>/delete/', views.delete_daily_closing, name='delete_daily_closing'),

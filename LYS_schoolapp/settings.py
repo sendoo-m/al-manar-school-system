@@ -7,15 +7,55 @@ import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
+def _load_env_file(path):
+    """تحميل متغيرات البيئة من ملف .env بدون أي مكتبات إضافية."""
+    if not path.exists():
+        return
+    for raw in path.read_text(encoding='utf-8').splitlines():
+        line = raw.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+_load_env_file(BASE_DIR / '.env')
+
+
+def env_bool(name, default=False):
+    return os.environ.get(name, str(default)).strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def env_list(name, default=''):
+    return [item.strip() for item in os.environ.get(name, default).split(',') if item.strip()]
+
 # =====================================================
 # Security
 # =====================================================
 
-SECRET_KEY = 'django-insecure-m@j5%!iwq4p@)oj0_*$wn0)v4wfoy7@gf=r#)naezp$2pzw+e&'
+# كل الإعدادات الحساسة تُقرأ من متغيرات البيئة أو من ملف .env (انظر .env.example)
+DEBUG = env_bool('DJANGO_DEBUG', True)
 
-DEBUG = True
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise RuntimeError('DJANGO_SECRET_KEY مطلوب عند تشغيل النظام في وضع الإنتاج (DJANGO_DEBUG=False)')
+    # مفتاح للتطوير فقط — لا يُستخدم أبداً في الإنتاج
+    SECRET_KEY = 'dev-only-insecure-key-change-me'
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1' if not DEBUG else '*')
+CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', True)
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_SECURE_HSTS_SECONDS', '0'))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    X_FRAME_OPTIONS = 'SAMEORIGIN'
 
 # =====================================================
 # Applications
@@ -47,6 +87,7 @@ INSTALLED_APPS = [
     'books_inventory',
     # 'uniforms_inventory',
     'treasury_management',
+    'core',
 ]
 
 # =====================================================
@@ -70,6 +111,8 @@ SESSION_IDLE_TIMEOUT = 60 * 30
 # Middleware — لازم يكون بعد SessionMiddleware وقبل CommonMiddleware
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # خدمة الملفات الثابتة في الإنتاج بدون إعداد Nginx إضافي
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
 
     'LYS_schoolapp.middleware.AdminEnglishSiteArabicMiddleware',
@@ -103,6 +146,9 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
 
+                # هوية المدرسة (الاسم والشعار) لكل القوالب — White-label
+                'LYS_schoolapp.context_processors.school_branding',
+
                 # صلاحيات الخزينة في القوالب
                 'treasury_management.context_processors.treasury_permissions',
                 # صلاحيات الطلاب في القوالب
@@ -118,12 +164,25 @@ WSGI_APPLICATION = 'LYS_schoolapp.wsgi.application'
 # Database
 # =====================================================
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+# SQLite افتراضياً، أو PostgreSQL عند ضبط DB_ENGINE=postgresql
+if os.environ.get('DB_ENGINE', 'sqlite').lower() in ('postgres', 'postgresql'):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ.get('DB_NAME', 'school'),
+            'USER': os.environ.get('DB_USER', 'postgres'),
+            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+            'HOST': os.environ.get('DB_HOST', 'localhost'),
+            'PORT': os.environ.get('DB_PORT', '5432'),
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': os.environ.get('SQLITE_PATH', str(BASE_DIR / 'db.sqlite3')),
+        }
+    }
 
 # =====================================================
 # Custom user model
@@ -154,7 +213,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # =====================================================
 
-# LANGUAGE_CODE = 'ar'
+LANGUAGE_CODE = 'ar'
 TIME_ZONE = 'Africa/Cairo'
 USE_I18N = True
 USE_TZ = True
@@ -177,6 +236,14 @@ STATICFILES_DIRS = [
 ]
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {
+        'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage' if DEBUG
+        else 'whitenoise.storage.CompressedStaticFilesStorage',
+    },
+}
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
@@ -253,3 +320,18 @@ LOGGING = {
 FORMS_URLFIELD_ASSUME_HTTPS = True
 
 
+
+# =====================================================
+# Email
+# =====================================================
+
+EMAIL_BACKEND = os.environ.get(
+    'EMAIL_BACKEND',
+    'django.core.mail.backends.console.EmailBackend' if DEBUG else 'django.core.mail.backends.smtp.EmailBackend',
+)
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'localhost')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', True)
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'no-reply@school.local')

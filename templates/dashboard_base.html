@@ -8,8 +8,8 @@
             <!-- Logo -->
             <div class="logo">
                 <h4 class="mb-1">
-                    <i class="fas fa-school me-2"></i>
-                    مدرسة المنار
+                    {% if SCHOOL.logo_url %}<img src="{{ SCHOOL.logo_url }}" alt="" style="height:32px" class="me-2 rounded">{% else %}<i class="fas fa-school me-2"></i>{% endif %}
+                    {{ SCHOOL_NAME }}
                 </h4>
                 <small class="opacity-75">نظام الإدارة</small>
             </div>
