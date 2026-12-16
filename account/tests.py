@@ -1,3 +1,55 @@
+from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.urls import reverse
 
-# Create your tests here.
+from core.tests.factories import make_superuser, make_user
+
+
+class SignupPermissionTests(TestCase):
+    """إنشاء الحسابات متاح لمدير النظام فقط — لا تسجيل عام في نظام مالي."""
+
+    def setUp(self):
+        self.url = reverse('account:signup')
+
+    def test_anonymous_redirected_to_login(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('login', response['Location'])
+
+    def test_anonymous_post_creates_nothing(self):
+        count = get_user_model().objects.count()
+        self.client.post(self.url, {'username': 'hacker', 'password1': 'Xx12345678!', 'password2': 'Xx12345678!'})
+        self.assertEqual(get_user_model().objects.count(), count)
+
+    def test_normal_user_cannot_create_accounts(self):
+        self.client.force_login(make_user())
+        count = get_user_model().objects.count()
+        response = self.client.post(self.url, {
+            'username': 'newstaff', 'password1': 'Xx12345678!', 'password2': 'Xx12345678!',
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(get_user_model().objects.count(), count)
+        self.assertFalse(get_user_model().objects.filter(username='newstaff').exists())
+
+    def test_superuser_can_open_signup(self):
+        self.client.force_login(make_superuser())
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+
+
+class LoginTests(TestCase):
+    def test_superuser_login(self):
+        make_superuser(username='boss')
+        response = self.client.post(reverse('account:login'), {'username': 'boss', 'password': 'pass12345'})
+        self.assertEqual(response.status_code, 302)
+        self.assertIn('_auth_user_id', self.client.session)
+
+    def test_user_without_role_is_refused(self):
+        # المستخدم العادي يحتاج دوراً نشطاً (is_role_active) قبل الدخول
+        make_user(username='staff1')
+        self.client.post(reverse('account:login'), {'username': 'staff1', 'password': 'pass12345'})
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_login_with_wrong_password(self):
+        make_user(username='staff2')
+        self.client.post(reverse('account:login'), {'username': 'staff2', 'password': 'wrong'})
+        self.assertNotIn('_auth_user_id', self.client.session)
