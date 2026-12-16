@@ -6,18 +6,23 @@ import io
 import json
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
+import logging
 
 from django.contrib import messages
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.db.models import Q, Sum, Count, Avg, Min, Max
 from django.db.models.functions import TruncDay, TruncWeek, TruncMonth
-from django.http import JsonResponse, HttpResponse
+from django.http import Http404, JsonResponse, HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
+
+logger = logging.getLogger(__name__)
+
+from django.db.transaction import atomic as db_atomic  # noqa: E402
 
 from students.models import Student
 
@@ -662,6 +667,7 @@ def student_search_ajax(request):
                 'grade_level': grade_name,
                 'grade_name': grade_name,
                 'grade': grade_name,
+                'classroom': grade_name,
                 'education_level': education_level_name,
                 'education_level_name': education_level_name,
 
@@ -669,6 +675,7 @@ def student_search_ajax(request):
                 'total_paid': float(total_paid),
                 'total_tuition': float(total_tuition),
                 'total_remaining': float(total_remaining),
+                'total_owed': float(total_remaining),
                 'payments_count': payments.count(),
 
                 'detail_url': reverse('students:student_detail', kwargs={'pk': student.pk}),
@@ -696,6 +703,7 @@ def student_search_ajax(request):
 
 @never_cache
 @payments_full_access
+@db_atomic
 def quick_payment(request):
     """تسجيل دفع سريع لطالب"""
     user_role = get_user_role(request.user)
@@ -705,6 +713,8 @@ def quick_payment(request):
     try:
         from school_settings.models import AcademicYear
         current_year = AcademicYear.objects.filter(is_active=True).order_by('-id').first()
+    except Http404:
+        raise
     except Exception:
         current_year = None
 
@@ -1038,6 +1048,8 @@ def pay_installment(request, pk):
 
     try:
         payment_settings = PaymentSettings.get_settings()
+    except Http404:
+        raise
     except Exception:
         payment_settings = None
 
@@ -1054,6 +1066,8 @@ def pay_installment(request, pk):
         ).order_by(
             '-created_date'
         )
+    except Http404:
+        raise
     except Exception as e:
         print(f"تعذر تحميل خصومات الطالب: {e}")
         student_discounts = []
@@ -1075,6 +1089,8 @@ def pay_installment(request, pk):
 
         pending_discount_requests_count = pending_discount_requests.count()
 
+    except Http404:
+        raise
     except Exception as e:
         print(f"تعذر تحميل طلبات الخصم المنتظرة للطالب: {e}")
         pending_discount_requests = []
@@ -1303,6 +1319,10 @@ def pay_installment(request, pk):
             payment_user=payment_user
         )
 
+        if tuition.payment_status == 'CANCELLED':
+            messages.error(request, 'لا يمكن تسجيل دفعة على قسط ملغي')
+            return redirect('payments:pay_installment', pk=student.pk)
+
         if form.is_valid():
             try:
                 record = form.save(commit=False)
@@ -1317,20 +1337,23 @@ def pay_installment(request, pk):
                         )
                         return redirect('payments:pay_installment', pk=student.pk)
 
-                record.save()
+                from django.db import transaction as db_transaction
 
-                tuition.amount_paid = (tuition.amount_paid or Decimal('0.00')) + record.amount_paid
-                tuition.payment_method = record.payment_method
-                tuition.payment_user = payment_user
+                with db_transaction.atomic():
+                    record.save()
 
-                if not tuition.payment_date:
-                    tuition.payment_date = timezone.now()
+                    tuition.amount_paid = (tuition.amount_paid or Decimal('0.00')) + record.amount_paid
+                    tuition.payment_method = record.payment_method
+                    tuition.payment_user = payment_user
 
-                if record.notes:
-                    old_notes = tuition.notes or ''
-                    tuition.notes = f'{old_notes}\n{record.notes}'.strip()
+                    if not tuition.payment_date:
+                        tuition.payment_date = timezone.now()
 
-                tuition.save()
+                    if record.notes:
+                        old_notes = tuition.notes or ''
+                        tuition.notes = f'{old_notes}\n{record.notes}'.strip()
+
+                    tuition.save()
 
                 try:
                     update_student_financial_totals(student)
@@ -1341,9 +1364,7 @@ def pay_installment(request, pk):
                 return redirect('payments:pay_installment', pk=student.pk)
 
             except Exception as e:
-                print(f"خطأ أثناء تسجيل الدفعة: {e}")
-                import traceback
-                traceback.print_exc()
+                logger.exception("خطأ أثناء تسجيل الدفعة: %s", e)
                 messages.error(request, f'حدث خطأ أثناء تسجيل الدفعة: {str(e)}')
 
         else:
@@ -1466,6 +1487,8 @@ def request_student_discount(request, student_id):
 
     try:
         from school_settings.models import DiscountSettings, StudentDiscount
+    except Http404:
+        raise
     except Exception:
         messages.error(request, 'تعذر تحميل إعدادات الخصومات')
         return redirect('payments:pay_installment', pk=student.pk)
@@ -1595,6 +1618,8 @@ def edit_payment(request, payment_id):
     payment_user = request.user.get_full_name() or request.user.username
     try:
         payment_settings = PaymentSettings.get_settings()
+    except Http404:
+        raise
     except Exception:
         payment_settings = None
 
@@ -1824,19 +1849,32 @@ def delete_installment(request, pk):
                 f'تاريخ الإلغاء: {timezone.now().strftime("%Y-%m-%d %H:%M")}'
             )
 
-            tuition.notes = f'{old_notes}{cancel_note}'.strip()
-            tuition.payment_status = 'CANCELLED'
-            tuition.amount_paid = Decimal('0.00')
-            tuition.payment_user = request.user.get_full_name() or request.user.username
-            tuition.save()
+            from django.db import transaction as db_transaction
+            from .treasury_sync import cancel_payment_record
 
-            if delete_records:
-                PaymentRecord.objects.filter(tuition=tuition).delete()
+            with db_transaction.atomic():
+                tuition.notes = f'{old_notes}{cancel_note}'.strip()
+                tuition.payment_status = 'CANCELLED'
+                tuition.amount_paid = Decimal('0.00')
+                tuition.payment_user = request.user.get_full_name() or request.user.username
+                tuition.save()
+
+                # المبالغ المدفوعة على القسط الملغي تُعكس من الخزينة
+                for record in PaymentRecord.objects.filter(tuition=tuition):
+                    cancel_payment_record(
+                        record.pk,
+                        payment_user=request.user.username,
+                        reason=f'إلغاء القسط #{tuition.installment_number} للطالب {student.name}: {reason}',
+                    )
+
+                if delete_records:
+                    PaymentRecord.objects.filter(tuition=tuition).delete()
 
             messages.success(request, f'تم إلغاء القسط الخاص بالطالب {student.name} بنجاح')
             return redirect('payments:pay_installment', pk=student.pk)
 
         except Exception as e:
+            logger.exception('خطأ أثناء إلغاء القسط %s', tuition.pk)
             messages.error(request, f'حدث خطأ أثناء إلغاء القسط: {str(e)}')
 
     payment_records = PaymentRecord.objects.filter(
@@ -1945,6 +1983,8 @@ def receipt(request, pk):
 
     try:
         payment_settings = PaymentSettings.get_settings()
+    except Http404:
+        raise
     except Exception:
         payment_settings = None
 
@@ -2013,6 +2053,8 @@ def print_receipt(request, payment_id):
         # إعادة توجيه لصفحة الإيصال الموجودة
         return redirect('payments:receipt', pk=payment.pk)
         
+    except Http404:
+        raise
     except Exception as e:
         messages.error(request, f'خطأ في العثور على الإيصال: {str(e)}')
         return redirect('payments:all_payments')
@@ -3815,6 +3857,18 @@ def export_payments_pdf(request):
     
     payments = payments.order_by('-payment_date')
     
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+    from school_settings.models import SystemSettings
+    from .pdf_utils import ar, get_fonts
+
+    font_regular, font_bold = get_fonts()
+    school_name = SystemSettings.get_current_settings().school_name
+
     # إنشاء ملف PDF
     buffer = io.BytesIO()
     
@@ -3826,7 +3880,7 @@ def export_payments_pdf(request):
         leftMargin=20,
         topMargin=20,
         bottomMargin=20,
-        title="تقرير المدفوعات - مدرسة المنار"
+        title=f"تقرير المدفوعات - {school_name}"
     )
     
     # إعداد الأنماط
@@ -3838,7 +3892,7 @@ def export_payments_pdf(request):
         parent=styles['Title'],
         fontSize=18,
         alignment=1,  # وسط
-        fontName='Helvetica-Bold',
+        fontName=font_bold,
         textColor=colors.HexColor('#2c5aa0'),
         spaceAfter=20
     )
@@ -3848,7 +3902,7 @@ def export_payments_pdf(request):
         parent=styles['Normal'],
         fontSize=12,
         alignment=1,
-        fontName='Helvetica-Bold',
+        fontName=font_bold,
         spaceAfter=10
     )
     
@@ -3856,7 +3910,7 @@ def export_payments_pdf(request):
     story = []
     
     # العنوان الرئيسي
-    title = Paragraph("تقرير المدفوعات - مدرسة المنار", title_style)
+    title = Paragraph(ar(f"تقرير المدفوعات - {school_name}"), title_style)
     story.append(title)
     
     # معلومات التقرير
@@ -3868,7 +3922,7 @@ def export_payments_pdf(request):
         date_range = f"الفترة: من {date_from or 'البداية'} إلى {date_to or 'اليوم'}"
         report_info += f" | {date_range}"
     
-    story.append(Paragraph(report_info, header_style))
+    story.append(Paragraph(ar(report_info), header_style))
     story.append(Spacer(1, 20))
     
     # إحصائيات سريعة
@@ -3886,12 +3940,13 @@ def export_payments_pdf(request):
         ['عدد المدفوعات', str(payments.count())]
     ]
     
+    stats_data = [[ar(cell) for cell in reversed(row)] for row in stats_data]
     stats_table = Table(stats_data, colWidths=[2*inch, 2*inch])
     stats_table.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2c5aa0')),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTNAME', (0, 0), (-1, 0), font_bold),
         ('FONTSIZE', (0, 0), (-1, 0), 12),
         ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
         ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
@@ -3931,21 +3986,22 @@ def export_payments_pdf(request):
             payment.payment_date.strftime('%Y-%m-%d') if payment.payment_date else 'غير محدد'
         ])
     
-    # إنشاء الجدول
-    table = Table(data, colWidths=[1.5*inch, 0.7*inch, 1*inch, 1*inch, 0.8*inch, 0.8*inch, 1*inch])
+    # إنشاء الجدول (الأعمدة معكوسة لتُقرأ من اليمين لليسار)
+    data = [[ar(cell) for cell in reversed(row)] for row in data]
+    table = Table(data, colWidths=[1*inch, 0.8*inch, 0.8*inch, 1*inch, 1*inch, 0.7*inch, 1.5*inch])
     
     table.setStyle(TableStyle([
         # تنسيق الرأس
         ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#2c5aa0')),
         ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
         ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTNAME', (0, 0), (-1, 0), font_bold),
         ('FONTSIZE', (0, 0), (-1, 0), 10),
         ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
         
         # تنسيق الصفوف
         ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
-        ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+        ('FONTNAME', (0, 1), (-1, -1), font_regular),
         ('FONTSIZE', (0, 1), (-1, -1), 8),
         ('GRID', (0, 0), (-1, -1), 1, colors.black),
         
@@ -3959,7 +4015,7 @@ def export_payments_pdf(request):
     if payments.count() > 50:
         story.append(Spacer(1, 20))
         note = Paragraph(
-            f"ملاحظة: تم عرض أول 50 مدفوع من أصل {payments.count()} مدفوع. استخدم الفلاتر لتضييق النتائج.",
+            ar(f"ملاحظة: تم عرض أول 50 مدفوع من أصل {payments.count()} مدفوع. استخدم الفلاتر لتضييق النتائج."),
             header_style
         )
         story.append(note)
@@ -4080,6 +4136,8 @@ def manage_discounts(request):
         from school_settings.models import AcademicYear
         current_year = AcademicYear.objects.filter(is_active=True).order_by('-id').first()
         academic_years = AcademicYear.objects.all().order_by('-id')
+    except Http404:
+        raise
     except Exception:
         academic_years = []
         current_year = None
@@ -4222,6 +4280,8 @@ def approve_discount_ajax(request, discount_id):
             'message': f'تم الموافقة على خصم {student_discount.discount_setting.name} للطالب {student_discount.student.name}'
         })
         
+    except Http404:
+        raise
     except Exception as e:
         return JsonResponse({'success': False, 'message': f'خطأ: {str(e)}'})
 
@@ -4247,6 +4307,8 @@ def reject_discount_ajax(request, discount_id):
             'message': f'تم رفض خصم {student_discount.discount_setting.name} للطالب {student_discount.student.name}'
         })
         
+    except Http404:
+        raise
     except Exception as e:
         return JsonResponse({'success': False, 'message': f'خطأ: {str(e)}'})
 
@@ -4300,6 +4362,8 @@ def get_discount_details_ajax(request, discount_id):
             'discount': discount_data
         })
         
+    except Http404:
+        raise
     except Exception as e:
         print(f"خطأ في جلب تفاصيل الخصم: {e}")
         return JsonResponse({
@@ -4316,48 +4380,61 @@ def get_discount_details_ajax(request, discount_id):
 @require_POST
 @payments_full_access
 def record_payment_ajax(request):
-    """تسجيل دفع قسط عبر Ajax"""
+    """تسجيل دفع قسط عبر Ajax (ينشئ قسطاً مدفوعاً + سجل دفع يُرحَّل للخزينة تلقائياً)"""
+    from django.db import transaction as db_transaction
+
     try:
         student_id = request.POST.get('student_id')
-        amount_paid = Decimal(request.POST.get('amount_paid', '0'))
+        try:
+            amount_paid = Decimal(request.POST.get('amount_paid', '0') or '0')
+        except (InvalidOperation, ValueError):
+            return JsonResponse({'success': False, 'message': 'المبلغ غير صحيح'}, status=400)
         payment_method = request.POST.get('payment_method', 'cash')
+        if payment_method not in dict(Tuition.PAYMENT_METHOD_CHOICES):
+            payment_method = 'cash'
         notes = request.POST.get('notes', '')
+        payment_user = request.user.get_full_name() or request.user.username
 
         if not student_id:
-            return JsonResponse({'success': False, 'message': 'الطالب غير محدد'})
+            return JsonResponse({'success': False, 'message': 'الطالب غير محدد'}, status=400)
 
         if amount_paid <= 0:
-            return JsonResponse({'success': False, 'message': 'يجب إدخال مبلغ أكبر من صفر'})
+            return JsonResponse({'success': False, 'message': 'يجب إدخال مبلغ أكبر من صفر'}, status=400)
 
         student = Student.objects.get(id=student_id)
 
-        # البحث عن آخر رقم قسط للطالب
-        last_installment = Tuition.objects.filter(student=student).order_by('-installment_number').first()
-        next_installment_number = (last_installment.installment_number + 1) if last_installment else 1
+        with db_transaction.atomic():
+            # البحث عن آخر رقم قسط للطالب
+            last_installment = Tuition.objects.select_for_update().filter(
+                student=student
+            ).order_by('-installment_number').first()
+            next_installment_number = (last_installment.installment_number + 1) if last_installment else 1
 
-        # إنشاء قسط جديد
-        tuition = Tuition.objects.create(
-            student=student,
-            installment_number=next_installment_number,
-            amount_tuition=amount_paid,
-            amount_paid=amount_paid,
-            payment_status='PAID',
-            payment_date=timezone.now(),
-            due_date=timezone.now().date(),
-            payment_method=payment_method,
-            payment_user=request.user.get_full_name() or request.user.username,
-            notes=notes
-        )
+            # إنشاء قسط جديد
+            tuition = Tuition.objects.create(
+                student=student,
+                academic_year=getattr(student, 'academic_year', None),
+                installment_number=next_installment_number,
+                amount_tuition=amount_paid,
+                amount_paid=amount_paid,
+                payment_status='PAID',
+                payment_date=timezone.now(),
+                due_date=timezone.now().date(),
+                payment_method=payment_method,
+                payment_user=payment_user,
+                notes=notes
+            )
 
-        # إنشاء سجل دفع
-        payment_record = PaymentRecord.objects.create(
-            tuition=tuition,
-            amount_paid=amount_paid,
-            payment_method=payment_method,
-            payment_user=request.user.get_full_name() or request.user.username,
-            notes=notes
-        )
+            # إنشاء سجل دفع
+            PaymentRecord.objects.create(
+                tuition=tuition,
+                amount_paid=amount_paid,
+                payment_method=payment_method,
+                payment_user=payment_user,
+                notes=notes
+            )
 
+        tuition.refresh_from_db()
         return JsonResponse({
             'success': True,
             'message': 'تم تسجيل الدفع بنجاح',
@@ -4365,17 +4442,18 @@ def record_payment_ajax(request):
                 'student_name': student.name,
                 'amount_paid': float(amount_paid),
                 'installment_number': next_installment_number,
-                'payment_user': request.user.get_full_name() or request.user.username,
-                'receipt_number': payment_record.receipt_number,
-                'payment_date': tuition.payment_date.strftime('%Y-%m-%d %H:%M')
+                'payment_user': payment_user,
+                'receipt_number': tuition.receipt_number,
+                'payment_date': tuition.payment_date.strftime('%Y-%m-%d %H:%M'),
+                'receipt_url': reverse('payments:receipt', kwargs={'pk': tuition.pk}),
             }
         })
 
     except Student.DoesNotExist:
-        return JsonResponse({'success': False, 'message': 'الطالب غير موجود'})
+        return JsonResponse({'success': False, 'message': 'الطالب غير موجود'}, status=404)
     except Exception as e:
-        print(f"خطأ في تسجيل الدفع: {e}")
-        return JsonResponse({'success': False, 'message': f'حدث خطأ: {str(e)}'})
+        logger.exception("خطأ في تسجيل الدفع: %s", e)
+        return JsonResponse({'success': False, 'message': 'حدث خطأ أثناء تسجيل الدفع، لم يتم حفظ أي بيانات.'}, status=500)
 
 @payments_basic_access
 def get_student_payments_ajax(request):

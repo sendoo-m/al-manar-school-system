@@ -1,0 +1,72 @@
+{% extends 'school_settings/base.html' %}
+
+{% block title %}تعيين دور - {{ target_user.username }} - {{ system_settings.school_name }}{% endblock %}
+{% block header_title %}تعيين دور لمستخدم{% endblock %}
+{% block header_icon %}<i class="fas fa-user-tag"></i>{% endblock %}
+{% block page_description %}اختيار دور المستخدم وصلاحياته داخل النظام{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'school_settings:roles_list' %}">أدوار المستخدمين</a></li>
+<li class="breadcrumb-item active">تعيين دور {{ target_user.username }}</li>
+{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'school_settings:roles_list' %}" class="btn btn-outline-secondary btn-custom">
+    <i class="fas fa-arrow-right me-2"></i>العودة للقائمة
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm" style="border-radius: 20px;">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center ms-3"
+                         style="width: 56px; height: 56px; font-size: 1.4rem;">
+                        {{ target_user.first_name.0|default:target_user.username.0|upper }}
+                    </div>
+                    <div>
+                        <h5 class="mb-1">{{ target_user.get_full_name|default:target_user.username }}</h5>
+                        <small class="text-muted">{{ target_user.username }}{% if target_user.email %} · {{ target_user.email }}{% endif %}</small>
+                    </div>
+                </div>
+
+                {% if current_role %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle ms-1"></i>
+                    الدور الحالي: <strong>{{ current_role.get_role_display }}</strong>
+                    {% if not current_role.is_active %}<span class="badge bg-secondary me-1">غير مفعل</span>{% endif %}
+                </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="role" class="form-label fw-bold">الدور <span class="text-danger">*</span></label>
+                        <select name="role" id="role" class="form-select" required>
+                            <option value="">— اختر الدور —</option>
+                            {% for value, label in role_choices %}
+                            <option value="{{ value }}" {% if current_role and current_role.role == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-check form-switch mb-4">
+                        <input class="form-check-input" type="checkbox" name="is_active" id="is_active"
+                               {% if not current_role or current_role.is_active %}checked{% endif %}>
+                        <label class="form-check-label" for="is_active">الدور مفعل</label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary btn-custom">
+                            <i class="fas fa-save ms-1"></i>حفظ الدور
+                        </button>
+                        <a href="{% url 'school_settings:roles_list' %}" class="btn btn-light btn-custom">إلغاء</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

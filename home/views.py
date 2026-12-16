@@ -1,4 +1,5 @@
 # home/views.py - الملف الكامل المُحدث والمُصحح
+from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import views as auth_views
@@ -80,33 +81,6 @@ User = get_user_model()
 #     )
     
 #     return redirect('home:login')
-def get_dashboard_url_for_role(role):
-    """تحديد رابط لوحة التحكم حسب الدور"""
-
-    role_urls = {
-        'SYSTEM_ADMIN': reverse_lazy('home:admin_dashboard'),
-        'SCHOOL_MANAGER': reverse_lazy('home:manager_dashboard'),
-
-        # الحسابات والمدفوعات
-        'ACCOUNTANT': reverse_lazy('home:accountant_dashboard'),
-
-        # شؤون الطلاب
-        'STUDENT_AFFAIRS': reverse_lazy('home:student_affairs_dashboard'),
-
-        # المخازن
-        'BOOKS_INVENTORY': reverse_lazy('home:books_inventory_dashboard'),
-        'UNIFORMS_INVENTORY': reverse_lazy('home:uniforms_inventory_dashboard'),
-        'INVENTORY_MANAGER': reverse_lazy('home:books_inventory_dashboard'),
-
-        # الخزينة
-        'TREASURY_ADMIN': reverse_lazy('home:accountant_dashboard'),
-        'TREASURY_MANAGER': reverse_lazy('home:accountant_dashboard'),
-        'TREASURY_ACCOUNTANT': reverse_lazy('home:accountant_dashboard'),
-        'TREASURY_CASHIER': reverse_lazy('home:accountant_dashboard'),
-        'TREASURY_VIEWER': reverse_lazy('home:accountant_dashboard'),
-    }
-
-    return role_urls.get(role, reverse_lazy('home:default_dashboard'))
 
 
 class CustomLoginView(auth_views.LoginView):
@@ -760,6 +734,8 @@ def toggle_user_status(request, user_id):
         if hasattr(user, 'system_role'):
             user.system_role.is_active = user.is_active
             user.system_role.save()
+    except Http404:
+        raise
     except Exception:
         pass
     

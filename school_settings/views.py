@@ -94,35 +94,8 @@ def settings_admin_required(view_func):
 logger = logging.getLogger(__name__)
 User = get_user_model()
 
-def get_client_ip(request):
-    """الحصول على عنوان IP للمستخدم"""
-    try:
-        x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
-        if x_forwarded_for:
-            ip = x_forwarded_for.split(',')[0].strip()
-        else:
-            ip = request.META.get('REMOTE_ADDR', '127.0.0.1')
-        return ip
-    except Exception:
-        return '127.0.0.1'
 
 
-def safe_model_count(model, filter_dict=None):
-    """دالة مساعدة للحصول على عدد السجلات بأمان"""
-    if model is None:
-        return 0
-    
-    try:
-        if not hasattr(model, 'objects'):
-            return 0
-            
-        if filter_dict:
-            return model.objects.filter(**filter_dict).count()
-        else:
-            return model.objects.count()
-    except Exception as e:
-        logger.error(f"خطأ في حساب عدد السجلات: {e}")
-        return 0
 
 
 def get_base_context(request):
@@ -192,41 +165,36 @@ def get_base_context(request):
 
 
 def calculate_student_total_fees(student, academic_year):
-    """حساب إجمالي المصروفات للطالب في عام دراسي محدد - نسخة آمنة"""
+    """
+    إجمالي مصروفات الطالب في عام دراسي.
+
+    1) من الأقساط الفعلية المسجلة للطالب (المبلغ قبل الخصم = المطلوب + الخصم).
+    2) وإن لم توجد أقساط: من إعدادات المصروفات الإجبارية لصف الطالب في هذا العام.
+    """
+    from django.db.models import Sum as _Sum
+
+    if not student or not academic_year:
+        return Decimal('0.00')
+
     try:
-        if not student or not academic_year:
-            return Decimal('0')
-        
-        total_fees = Decimal('0')
-        
-        # محاولة الحصول على مصروفات من إعدادات المدرسة
-        try:
-            from school_settings.models import SchoolFeesSettings
-            school_fees = SchoolFeesSettings.objects.filter(
-                academic_year=academic_year,
-                is_active=True,
-                is_mandatory=True
-            ).first()
-            
-            if school_fees and hasattr(school_fees, 'total_amount'):
-                total_fees = school_fees.total_amount
-            else:
-                # مبلغ افتراضي حسب الصف
-                if hasattr(student, 'grade_level') and student.grade_level:
-                    # يمكن تخصيص المبلغ حسب الصف
-                    total_fees = Decimal('5000.00')
-                else:
-                    total_fees = Decimal('3000.00')
-                
-        except Exception as e:
-            logger.warning(f"خطأ في حساب المصروفات: {e}")
-            total_fees = Decimal('5000.00')  # مبلغ افتراضي
-        
-        return total_fees
-        
-    except Exception as e:
-        logger.error(f"خطأ في حساب إجمالي المصروفات: {e}")
-        return Decimal('0')
+        from payments.models import Tuition
+
+        totals = Tuition.objects.filter(
+            student=student, academic_year=academic_year
+        ).exclude(payment_status='CANCELLED').aggregate(
+            required=_Sum('amount_tuition'), discounts=_Sum('discount_amount')
+        )
+        if totals['required']:
+            return (totals['required'] or Decimal('0.00')) + (totals['discounts'] or Decimal('0.00'))
+    except Exception:  # noqa: BLE001
+        logger.exception('خطأ في قراءة أقساط الطالب %s', getattr(student, 'pk', None))
+
+    grade_level = getattr(student, 'grade_level', None)
+    if not grade_level:
+        return Decimal('0.00')
+    return SchoolFeesSettings.objects.filter(
+        academic_year=academic_year, grade_level=grade_level, is_active=True, is_mandatory=True
+    ).aggregate(total=_Sum('total_amount'))['total'] or Decimal('0.00')
 
 
 # ============================================================================
@@ -836,6 +804,8 @@ def academic_year_details(request, year_id):
         
         return render(request, 'school_settings/academic_year_details.html', context)
         
+    except Http404:
+        raise
     except Exception as e:
         messages.error(request, f'خطأ في عرض تفاصيل العام الدراسي: {str(e)}')
         return redirect('school_settings:academic_years_list')
@@ -1164,6 +1134,8 @@ def edit_academic_year(request, pk):
         
         return render(request, 'school_settings/edit_academic_year.html', context)
         
+    except Http404:
+        raise
     except Exception as e:
         print(f"خطأ في تعديل العام الدراسي: {e}")
         import traceback
@@ -1220,6 +1192,8 @@ def delete_academic_year(request, pk):
         
         messages.success(request, f'تم حذف العام الدراسي "{year_name}" بنجاح')
         
+    except Http404:
+        raise
     except Exception as e:
         logger.error(f"خطأ في حذف العام الدراسي: {e}")
         messages.error(request, 'حدث خطأ في حذف العام الدراسي')
@@ -1260,6 +1234,8 @@ def set_current_academic_year(request, year_id):
             
             messages.success(request, f'تم تعيين "{academic_year.name}" كعام دراسي حالي')
             
+    except Http404:
+        raise
     except Exception as e:
         logger.error(f"خطأ في تعيين العام الدراسي الحالي: {e}")
         messages.error(request, 'حدث خطأ في تعيين العام الدراسي الحالي')
@@ -1631,6 +1607,8 @@ def edit_education_level(request, pk):
         
         return render(request, 'school_settings/edit_education_level.html', context)
         
+    except Http404:
+        raise
     except Exception as e:
         print(f"خطأ في تعديل المرحلة التعليمية: {e}")
         import traceback
@@ -1669,6 +1647,8 @@ def delete_education_level(request, pk):
         
         messages.success(request, f'تم حذف المرحلة التعليمية "{level_name}" بنجاح')
         
+    except Http404:
+        raise
     except Exception as e:
         logger.error(f"خطأ في حذف المرحلة التعليمية: {e}")
         messages.error(request, 'حدث خطأ في حذف المرحلة التعليمية')
@@ -2005,51 +1985,6 @@ def grade_levels_list(request):
     return render(request, 'school_settings/grade_levels_list.html', context)
 
 # دالة API للإحصائيات السريعة
-@never_cache
-@login_required
-@require_http_methods(["GET"])
-def grade_levels_stats_api(request):
-    """API للحصول على إحصائيات سريعة"""
-    try:
-        # استيراد آمن
-        try:
-            from students.models import Student
-        except ImportError:
-            Student = None
-        
-        # إحصائيات أساسية
-        stats = {
-            'total_grades': GradeLevel.objects.count(),
-            'active_grades': GradeLevel.objects.filter(is_active=True).count(),
-            'education_levels': EducationLevel.objects.filter(is_active=True).count(),
-            'last_updated': timezone.now().isoformat(),
-        }
-        
-        # إضافة إحصائيات الطلاب إذا متوفرة
-        if Student:
-            try:
-                stats['total_students'] = Student.objects.count()
-                if hasattr(Student, 'is_active'):
-                    stats['active_students'] = Student.objects.filter(is_active=True).count()
-                else:
-                    stats['active_students'] = stats['total_students']
-            except:
-                stats['total_students'] = 0
-                stats['active_students'] = 0
-        else:
-            stats['total_students'] = 0
-            stats['active_students'] = 0
-        
-        return JsonResponse({
-            'success': True,
-            'stats': stats
-        })
-        
-    except Exception as e:
-        return JsonResponse({
-            'success': False,
-            'error': 'حدث خطأ في جلب الإحصائيات'
-        }, status=500)
 
 
 # دالة مساعدة للحصول على إحصائيات سريعة (يمكن استخدامها في AJAX)
@@ -2523,6 +2458,8 @@ def edit_grade_level(request, pk):
         
         return render(request, 'school_settings/edit_grade_level.html', context)
         
+    except Http404:
+        raise
     except Exception as e:
         print(f"خطأ في تعديل الصف الدراسي: {e}")
         import traceback
@@ -2563,6 +2500,8 @@ def delete_grade_level(request, pk):
         
         messages.success(request, f'تم حذف الصف الدراسي "{grade_name}" بنجاح')
         
+    except Http404:
+        raise
     except Exception as e:
         logger.error(f"خطأ في حذف الصف الدراسي: {e}")
         messages.error(request, 'حدث خطأ في حذف الصف الدراسي')
@@ -3104,6 +3043,8 @@ def edit_school_fee(request, pk):
         
         return render(request, 'school_settings/edit_school_fee.html', context)
         
+    except Http404:
+        raise
     except Exception as e:
         print(f"خطأ في تعديل المصروفات: {e}")
         import traceback
@@ -3144,6 +3085,8 @@ def delete_school_fee(request, pk):
         
         messages.success(request, f'تم حذف المصروفات "{fee_name}" بنجاح')
         
+    except Http404:
+        raise
     except Exception as e:
         logger.error(f"خطأ في حذف المصروفات: {e}")
         messages.error(request, 'حدث خطأ في حذف المصروفات')
@@ -3287,7 +3230,7 @@ def discounts_list(request):
         traceback.print_exc()
 
         messages.error(request, f'حدث خطأ في تحميل قائمة الخصومات: {str(e)}')
-        return redirect('school_settings:settings_home')
+        return redirect('school_settings:comprehensive_settings')
 
 # دالة API للإحصائيات السريعة
 @never_cache
@@ -3348,51 +3291,6 @@ def discounts_stats_api(request):
 
 
 # دالة طلبات الخصومات المعلقة
-@never_cache
-@login_required
-@settings_admin_required
-def pending_discount_applications(request):
-    """قائمة طلبات الخصومات المعلقة"""
-    try:
-        context = get_base_context(request)
-        
-        # الطلبات المعلقة
-        pending_applications = StudentDiscount.objects.filter(
-            status='PENDING'
-        ).select_related(
-            'student',
-            'discount_setting', 
-            'academic_year',
-            'created_by'
-        ).order_by('-created_date')
-        
-        # الترقيم
-        paginator = Paginator(pending_applications, 20)
-        page_number = request.GET.get('page', 1)
-        
-        try:
-            applications = paginator.page(page_number)
-        except PageNotAnInteger:
-            applications = paginator.page(1)
-        except EmptyPage:
-            applications = paginator.page(paginator.num_pages)
-        
-        context.update({
-            'applications': applications,
-            'total_pending': paginator.count,
-            'page_title': 'طلبات الخصومات المعلقة',
-            'page_description': f'{paginator.count} طلب خصم في انتظار الموافقة',
-        })
-        
-        return render(request, 'school_settings/pending_discount_applications.html', context)
-        
-    except Exception as e:
-        import logging
-        logger = logging.getLogger(__name__)
-        logger.error(f"خطأ في قائمة طلبات الخصومات المعلقة: {str(e)}")
-        
-        messages.error(request, 'حدث خطأ في تحميل طلبات الخصومات المعلقة')
-        return redirect('school_settings:discounts_list')
 
 @login_required
 @settings_admin_required
@@ -3819,6 +3717,8 @@ def edit_discount(request, pk):
 
         return render(request, 'school_settings/edit_discount.html', context)
 
+    except Http404:
+        raise
     except Exception as e:
         print(f"خطأ في تعديل الخصم: {e}")
         import traceback
@@ -3859,6 +3759,8 @@ def delete_discount(request, pk):
         
         messages.success(request, f'تم حذف الخصم "{discount_name}" بنجاح')
         
+    except Http404:
+        raise
     except Exception as e:
         logger.error(f"خطأ في حذف الخصم: {e}")
         messages.error(request, 'حدث خطأ في حذف الخصم')
@@ -3868,132 +3770,45 @@ def delete_discount(request, pk):
 
 @login_required
 @settings_admin_required
-@require_http_methods(["GET", "POST"])
-def apply_discount_to_student(request, student_id, discount_id):
-    """تطبيق خصم على طالب"""
-    try:
-        if not Student:
-            messages.error(request, 'نموذج الطلاب غير متوفر')
-            return redirect('school_settings:discounts_list')
-        
-        student = get_object_or_404(Student, pk=student_id)
-        discount = get_object_or_404(DiscountSettings, pk=discount_id, is_active=True)
-        
-        # التحقق من عدم وجود خصم مفعل للطالب
-        existing_discount = StudentDiscount.objects.filter(
-            student=student,
-            discount=discount,
-            is_active=True
-        ).first()
-        
-        if existing_discount:
-            messages.warning(request, f'الطالب {student.name} لديه هذا الخصم مفعل بالفعل')
-            return redirect('students:student_detail', pk=student_id)
-        
-        if request.method == 'POST':
-            notes = request.POST.get('notes', '').strip()
-            
-            try:
-                with transaction.atomic():
-                    # إنشاء تطبيق الخصم
-                    student_discount = StudentDiscount.objects.create(
-                        student=student,
-                        discount=discount,
-                        applied_by=request.user,
-                        notes=notes,
-                        is_active=True
-                    )
-                    
-                    # حساب قيمة الخصم
-                    current_year = AcademicYear.get_current_year()
-                    if current_year:
-                        total_fees = calculate_student_total_fees(student, current_year)
-                        
-                        if discount.discount_type == 'PERCENTAGE':
-                            discount_amount = (total_fees * discount.discount_value) / Decimal('100')
-                        else:
-                            discount_amount = discount.discount_value
-                        
-                        # تطبيق الحد الأقصى للخصم
-                        if discount.max_discount_amount and discount_amount > discount.max_discount_amount:
-                            discount_amount = discount.max_discount_amount
-                        
-                        student_discount.discount_amount = discount_amount
-                        student_discount.save()
-                    
-                    # تسجيل العملية
-                    log_settings_change(
-                        user=request.user,
-                        action='UPDATE',
-                        setting_type='DISCOUNT',
-                        obj=discount,
-                        new_value=f'تطبيق على الطالب: {student.name}',
-                        description=f'تطبيق خصم {discount.name} على الطالب {student.name}',
-                        request=request
-                    )
-                    
-                    messages.success(request, f'تم تطبيق الخصم "{discount.name}" على الطالب "{student.name}" بنجاح')
-                    return redirect('students:student_detail', pk=student_id)
-                    
-            except Exception as e:
-                logger.error(f"خطأ في تطبيق الخصم: {e}")
-                messages.error(request, 'حدث خطأ في تطبيق الخصم')
-        
-        context = get_base_context(request)
-        context.update({
-            'student': student,
-            'discount': discount,
-        })
-        
-        return render(request, 'school_settings/apply_discount.html', context)
-        
-    except Exception as e:
-        logger.error(f"خطأ في تطبيق الخصم: {e}")
-        messages.error(request, 'حدث خطأ في تحميل صفحة تطبيق الخصم')
-        return redirect('school_settings:discounts_list')
+def apply_discount_to_student_direct(request, student_id, discount_id):
+    """
+    رابط مختصر لتطبيق خصم محدد على طالب محدد: يفتح نموذج طلب الخصم
+    (apply_discount_to_student) مع اختيار الطالب والخصم مسبقاً، حتى يمر
+    الخصم بنفس دورة المراجعة والاعتماد.
+    """
+    student = get_object_or_404(Student, pk=student_id)
+    discount = get_object_or_404(DiscountSettings, pk=discount_id, is_active=True)
+    url = reverse('school_settings:apply_discount_to_student')
+    return redirect(f'{url}?student={student.pk}&discount_setting={discount.pk}')
 
 @login_required
 @settings_admin_required
 def calculate_student_discount(request, student_id, discount_id):
     """حساب قيمة الخصم للطالب (AJAX)"""
+    if not Student:
+        return JsonResponse({'error': 'نموذج الطلاب غير متوفر'}, status=400)
+
+    student = get_object_or_404(Student, pk=student_id)
+    discount = get_object_or_404(DiscountSettings, pk=discount_id, is_active=True)
+
+    current_year = getattr(student, 'academic_year', None) or AcademicYear.get_current_year()
+    if not current_year:
+        return JsonResponse({'error': 'لا يوجد عام دراسي مفعل'}, status=400)
+
     try:
-        if not Student:
-            return JsonResponse({'error': 'نموذج الطلاب غير متوفر'}, status=400)
-        
-        student = get_object_or_404(Student, pk=student_id)
-        discount = get_object_or_404(DiscountSettings, pk=discount_id, is_active=True)
-        
-        # الحصول على العام الدراسي الحالي
-        current_year = AcademicYear.get_current_year()
-        if not current_year:
-            return JsonResponse({'error': 'لا يوجد عام دراسي مفعل'}, status=400)
-        
-        # حساب إجمالي المصروفات
         total_fees = calculate_student_total_fees(student, current_year)
-        
-        # حساب قيمة الخصم
-        if discount.discount_type == 'PERCENTAGE':
-            discount_amount = (total_fees * discount.discount_value) / Decimal('100')
-        else:
-            discount_amount = discount.discount_value
-        
-        # تطبيق الحد الأقصى للخصم
-        if discount.max_discount_amount and discount_amount > discount.max_discount_amount:
-            discount_amount = discount.max_discount_amount
-        
-        # حساب المبلغ بعد الخصم
+        discount_amount = discount.calculate_discount(total_fees)
         final_amount = total_fees - discount_amount
-        
         return JsonResponse({
             'success': True,
+            'academic_year': current_year.name,
             'total_fees': float(total_fees),
             'discount_amount': float(discount_amount),
             'final_amount': float(final_amount),
             'discount_percentage': float((discount_amount / total_fees) * 100) if total_fees > 0 else 0,
         })
-        
     except Exception as e:
-        logger.error(f"خطأ في حساب الخصم: {e}")
+        logger.exception("خطأ في حساب الخصم: %s", e)
         return JsonResponse({'error': 'حدث خطأ في حساب الخصم'}, status=500)
 
 # ============================================================================
@@ -4295,15 +4110,6 @@ def update_system_settings(request):
 
 
 # دالة آمنة لحساب عدد السجلات
-def safe_model_count(model_class):
-    """حساب عدد السجلات بطريقة آمنة"""
-    try:
-        if hasattr(model_class, 'objects'):
-            return model_class.objects.count()
-        else:
-            return 0
-    except:
-        return 0
 
 
 # دالة API للإحصائيات
@@ -4770,6 +4576,8 @@ def edit_role(request, role_id):
         
         return render(request, 'school_settings/edit_role.html', context)
         
+    except Http404:
+        raise
     except Exception as e:
         print(f"خطأ في تعديل الدور: {e}")
         import traceback
@@ -4812,6 +4620,8 @@ def delete_role(request, role_id):
         
         messages.success(request, f'تم حذف دور {role_name} للمستخدم {username} بنجاح')
         
+    except Http404:
+        raise
     except Exception as e:
         print(f"خطأ في حذف الدور: {e}")
         import traceback
@@ -4855,6 +4665,8 @@ def toggle_role_status(request, role_id):
         
         messages.success(request, f'تم {status} دور المستخدم {system_role.user.username} بنجاح')
         
+    except Http404:
+        raise
     except Exception as e:
         print(f"خطأ في تغيير حالة الدور: {e}")
         messages.error(request, f'حدث خطأ في تغيير حالة الدور: {str(e)}')
@@ -4872,28 +4684,25 @@ def assign_role(request, user_id):
         context = get_base_context(request)
         context['target_user'] = user
         context['role_choices'] = SystemRole.ROLE_CHOICES
+        context['current_role'] = SystemRole.objects.filter(user=user).first()
         
         if request.method == 'POST':
             role = request.POST.get('role', '').strip()
             is_active = request.POST.get('is_active') == 'on'
-            notes = request.POST.get('notes', '').strip()
-            
             if not role:
                 messages.error(request, 'نوع الدور مطلوب')
                 return render(request, 'school_settings/assign_role.html', context)
             
             try:
                 with transaction.atomic():
-                    # إلغاء تفعيل الأدوار السابقة
-                    SystemRole.objects.filter(user=user, is_active=True).update(is_active=False)
-                    
-                    # إنشاء الدور الجديد
-                    system_role = SystemRole.objects.create(
+                    if role not in dict(SystemRole.ROLE_CHOICES):
+                        messages.error(request, 'نوع الدور غير صحيح')
+                        return render(request, 'school_settings/assign_role.html', context)
+
+                    # لكل مستخدم دور واحد فقط (OneToOne) — نحدّثه أو ننشئه
+                    system_role, _ = SystemRole.objects.update_or_create(
                         user=user,
-                        role=role,
-                        is_active=is_active,
-                        notes=notes,
-                        assigned_by=request.user
+                        defaults={'role': role, 'is_active': is_active},
                     )
                     
                     # تسجيل العملية
@@ -4907,7 +4716,7 @@ def assign_role(request, user_id):
                         request=request
                     )
                     
-                    messages.success(request, f'تم تعيين دور "{role}" للمستخدم "{user.username}" بنجاح')
+                    messages.success(request, f'تم تعيين دور "{system_role.get_role_display()}" للمستخدم "{user.username}" بنجاح')
                     return redirect('school_settings:roles_list')
                     
             except Exception as e:
@@ -4916,6 +4725,8 @@ def assign_role(request, user_id):
         
         return render(request, 'school_settings/assign_role.html', context)
         
+    except Http404:
+        raise
     except Exception as e:
         logger.error(f"خطأ في تعيين الدور: {e}")
         messages.error(request, 'حدث خطأ في تحميل صفحة تعيين الدور')
@@ -4953,6 +4764,8 @@ def remove_role(request, user_id):
         
         messages.success(request, f'تم إزالة {roles_count} دور من المستخدم "{user.username}" بنجاح')
         
+    except Http404:
+        raise
     except Exception as e:
         logger.error(f"خطأ في إزالة الدور: {e}")
         messages.error(request, 'حدث خطأ في إزالة الدور')
@@ -4963,78 +4776,6 @@ def remove_role(request, user_id):
 # إدارة السجلات
 # ============================================================================
 
-@login_required
-@settings_admin_required
-def settings_logs(request):
-    """سجل تغييرات الإعدادات"""
-    try:
-        context = get_base_context(request)
-        
-        # الفلترة والبحث
-        search_query = request.GET.get('search', '').strip()
-        action_filter = request.GET.get('action', '').strip()
-        setting_type_filter = request.GET.get('setting_type', '').strip()
-        date_from = request.GET.get('date_from')
-        date_to = request.GET.get('date_to')
-        
-        logs_queryset = SettingsLog.objects.select_related('user').all().order_by('-timestamp')
-        
-        if search_query:
-            logs_queryset = logs_queryset.filter(
-                Q(user__username__icontains=search_query) |
-                Q(description__icontains=search_query) |
-                Q(old_value__icontains=search_query) |
-                Q(new_value__icontains=search_query)
-            )
-        
-        if action_filter:
-            logs_queryset = logs_queryset.filter(action=action_filter)
-        
-        if setting_type_filter:
-            logs_queryset = logs_queryset.filter(setting_type=setting_type_filter)
-        
-        if date_from:
-            try:
-                from_date = datetime.strptime(date_from, '%Y-%m-%d').date()
-                logs_queryset = logs_queryset.filter(timestamp__date__gte=from_date)
-            except ValueError:
-                pass
-        
-        if date_to:
-            try:
-                to_date = datetime.strptime(date_to, '%Y-%m-%d').date()
-                logs_queryset = logs_queryset.filter(timestamp__date__lte=to_date)
-            except ValueError:
-                pass
-        
-        # الترقيم
-        paginator = Paginator(logs_queryset, 25)
-        page_number = request.GET.get('page')
-        
-        try:
-            logs = paginator.page(page_number)
-        except PageNotAnInteger:
-            logs = paginator.page(1)
-        except EmptyPage:
-            logs = paginator.page(paginator.num_pages)
-        
-        context.update({
-            'logs': logs,
-            'search_query': search_query,
-            'action_filter': action_filter,
-            'setting_type_filter': setting_type_filter,
-            'date_from': date_from,
-            'date_to': date_to,
-            'action_choices': SettingsLog.ACTION_CHOICES,
-            'setting_type_choices': getattr(SettingsLog, 'SETTING_TYPES', []),
-        })
-        
-        return render(request, 'school_settings/settings_logs.html', context)
-        
-    except Exception as e:
-        logger.error(f"خطأ في سجل الإعدادات: {e}")
-        messages.error(request, 'حدث خطأ في تحميل سجل الإعدادات')
-        return redirect('school_settings:comprehensive_settings')
 
 # ============================================================================
 # APIs ومعالجات Ajax
@@ -5078,7 +4819,7 @@ def settings_dashboard_api(request):
         recent_logs = SettingsLog.objects.select_related('user').order_by('-timestamp')[:10]
         for log in recent_logs:
             data['recent_activities'].append({
-                'user': log.user.username,
+                'user': log.user.username if log.user else 'النظام',
                 'action': log.get_action_display(),
                 'setting_type': log.get_setting_type_display(),
                 'timestamp': log.timestamp.isoformat(),
@@ -5101,18 +4842,18 @@ def academic_year_details_api(request, year_id):
         data = {
             'id': academic_year.id,
             'name': academic_year.name,
-            'name_en': academic_year.name_en,
             'start_date': academic_year.start_date.isoformat(),
             'end_date': academic_year.end_date.isoformat(),
             'is_active': academic_year.is_active,
             'is_current': academic_year.is_current,
-            'description': academic_year.description,
             'students_count': safe_model_count(Student, {'academic_year': academic_year}),
             'fees_count': SchoolFeesSettings.objects.filter(academic_year=academic_year).count(),
         }
         
         return JsonResponse(data)
         
+    except Http404:
+        raise
     except Exception as e:
         logger.error(f"خطأ في API تفاصيل العام الدراسي: {e}")
         return JsonResponse({'error': 'حدث خطأ في تحميل تفاصيل العام الدراسي'}, status=500)
@@ -5155,6 +4896,8 @@ def set_current_year_api(request, year_id):
             'current_year': academic_year.name
         })
         
+    except Http404:
+        raise
     except Exception as e:
         logger.error(f"خطأ في API تعيين العام الحالي: {e}")
         return JsonResponse({'error': 'حدث خطأ في تعيين العام الدراسي الحالي'}, status=500)
@@ -5258,6 +5001,8 @@ def delete_item(request, item_type, item_id):
         
         return JsonResponse({'success': True, 'message': f'تم حذف {item_name} بنجاح'})
         
+    except Http404:
+        raise
     except Exception as e:
         logger.error(f"خطأ في حذف العنصر: {e}")
         return JsonResponse({'error': 'حدث خطأ في حذف العنصر'}, status=500)
@@ -5282,8 +5027,13 @@ def test_email_settings(request):
         return JsonResponse({'success': True, 'message': 'تم إرسال رسالة الاختبار بنجاح'})
         
     except Exception as e:
-        logger.error(f"خطأ في اختبار البريد الإلكتروني: {e}")
-        return JsonResponse({'error': f'فشل في إرسال البريد الإلكتروني: {str(e)}'}, status=500)
+        logger.warning("فشل اختبار البريد الإلكتروني: %s", e)
+        return JsonResponse({
+            'success': False,
+            'error': 'تعذر إرسال رسالة الاختبار. تأكد من إعدادات خادم البريد '
+                     '(EMAIL_HOST / EMAIL_PORT / EMAIL_HOST_USER) ثم حاول مرة أخرى.',
+            'details': str(e),
+        }, status=400)
 
 @login_required
 @settings_admin_required
@@ -5300,7 +5050,7 @@ def export_logs(request):
         for log in logs:
             writer.writerow([
                 log.timestamp.strftime('%Y-%m-%d %H:%M:%S'),
-                log.user.username,
+                log.user.username if log.user else 'النظام',
                 log.get_action_display(),
                 log.get_setting_type_display(),
                 log.old_value,
@@ -5315,11 +5065,6 @@ def export_logs(request):
         messages.error(request, 'حدث خطأ في تصدير السجلات')
         return redirect('school_settings:settings_logs')
 
-@login_required
-@settings_admin_required
-def export_settings_logs(request):
-    """تصدير سجلات الإعدادات المفصلة"""
-    return export_logs(request)  # استخدام نفس الدالة
 
 
 
@@ -5378,9 +5123,11 @@ def log_details(request, log_id):
         
         return render(request, 'school_settings/log_details.html', context)
         
+    except Http404:
+        raise
     except Exception as e:
         messages.error(request, f'خطأ في عرض تفاصيل السجل: {str(e)}')
-        return redirect('school_settings:logs_list')
+        return redirect('school_settings:settings_logs')
 
 
 
@@ -5660,6 +5407,10 @@ def apply_discount_to_student(request):
             'discounts': discounts,
             'academic_years': academic_years,
             'page_title': 'تطبيق خصم على طالب',
+            'preselected_student': students.filter(pk=request.GET.get('student')).first()
+            if str(request.GET.get('student', '')).isdigit() else None,
+            'preselected_discount': discounts.filter(pk=request.GET.get('discount_setting')).first()
+            if str(request.GET.get('discount_setting', '')).isdigit() else None,
         })
 
         if request.method == 'POST':
@@ -5768,6 +5519,8 @@ def apply_discount_to_student(request):
 
         return render(request, 'school_settings/apply_discount_to_student.html', context)
 
+    except Http404:
+        raise
     except Exception as e:
         print(f"خطأ في تطبيق الخصم على الطالب: {e}")
         import traceback
@@ -5936,6 +5689,8 @@ def approve_student_discount(request, discount_id):
 
         return redirect('school_settings:discount_requests_list')
 
+    except Http404:
+        raise
     except Exception as e:
         print(f"خطأ في الموافقة على الخصم: {e}")
         messages.error(request, f'حدث خطأ أثناء الموافقة على الخصم: {str(e)}')
@@ -5998,6 +5753,8 @@ def reject_student_discount(request, discount_id):
 
         return redirect('school_settings:discount_requests_list')
 
+    except Http404:
+        raise
     except Exception as e:
         print(f"خطأ في رفض الخصم: {e}")
         messages.error(request, f'حدث خطأ أثناء رفض الخصم: {str(e)}')
