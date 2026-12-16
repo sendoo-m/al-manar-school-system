@@ -1,7 +1,9 @@
+{% load static %}
 <!DOCTYPE html>
 <html>
 <head>
     <title>Print Area</title>
+    <link rel="icon" href="{% if SCHOOL.logo_url %}{{ SCHOOL.logo_url }}{% else %}{% static 'img/favicon.svg' %}{% endif %}">
 </head>
 <body>
     <h1>Classroom Details</h1>

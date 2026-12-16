@@ -63,8 +63,8 @@ def get_client_ip(request):
 # نموذج إعدادات النظام العامة - مُصحح
 class SystemSettings(models.Model):
     # معلومات المدرسة الأساسية
-    school_name = models.CharField(max_length=200, default="مدرسة المنار", verbose_name="اسم المدرسة")
-    school_name_en = models.CharField(max_length=200, default="Al-Manar School", verbose_name="اسم المدرسة بالإنجليزية")
+    school_name = models.CharField(max_length=200, default="اسم المدرسة", verbose_name="اسم المدرسة")
+    school_name_en = models.CharField(max_length=200, default="School Name", verbose_name="اسم المدرسة بالإنجليزية")
     school_logo = models.ImageField(upload_to='school_settings/logos/', null=True, blank=True, verbose_name="شعار المدرسة")
     school_stamp = models.ImageField(upload_to='school_settings/stamps/', null=True, blank=True, verbose_name="ختم المدرسة")
     
@@ -118,11 +118,11 @@ class SystemSettings(models.Model):
             if not settings_obj:
                 # إنشاء إعدادات افتراضية
                 settings_obj = cls.objects.create(
-                    school_name="مدرسة المنار",
-                    school_name_en="Al-Manar School",
+                    school_name="اسم المدرسة",
+                    school_name_en="School Name",
                     school_address="العنوان غير محدد",
                     school_phone="غير محدد",
-                    school_email="info@almanar.edu",
+                    school_email="",
                     currency_symbol="ج.م",
                     currency_name="جنيه مصري",
                     updated_by=None  # لا يوجد مستخدم عند الإنشاء الأول
@@ -132,11 +132,11 @@ class SystemSettings(models.Model):
             print(f"خطأ في الحصول على الإعدادات: {e}")
             # إنشاء إعدادات افتراضية حتى لو حدث خطأ
             return cls(
-                school_name="مدرسة المنار",
-                school_name_en="Al-Manar School",
+                school_name="اسم المدرسة",
+                school_name_en="School Name",
                 school_address="العنوان غير محدد",
                 school_phone="غير محدد",
-                school_email="info@almanar.edu",
+                school_email="",
                 currency_symbol="ج.م",
                 currency_name="جنيه مصري"
             )

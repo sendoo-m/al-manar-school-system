@@ -962,7 +962,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
 <script>
 function changeReportType(type) {
     document.querySelector('[name="report_type"]').value = type;

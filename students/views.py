@@ -2448,7 +2448,7 @@ def student_enrollment_statement_word(request, pk):
 
     system_settings, current_academic_year = get_system_data()
 
-    school_name = 'مدرسة المنار الخاصة للغات'
+    school_name = 'المدرسة'
     if system_settings and getattr(system_settings, 'school_name', None):
         school_name = system_settings.school_name
 

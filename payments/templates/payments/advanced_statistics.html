@@ -1,8 +1,9 @@
 <!-- templates/payments/advanced_statistics.html -->
 {% extends 'payments/base.html' %}
+{% load static %}
 {% load humanize %}
 
-{% block title %}الإحصائيات المتقدمة - مدرسة المنار{% endblock %}
+{% block title %}الإحصائيات المتقدمة - {{ SCHOOL_NAME }}{% endblock %}
 {% block page_title %}الإحصائيات المتقدمة للمدفوعات{% endblock %}
 {% block page_subtitle %}تحليل شامل ومفصل لبيانات المدفوعات مع رسوم بيانية تفاعلية{% endblock %}
 {% block page_icon %}<i class="fas fa-chart-pie me-3"></i>{% endblock %}
@@ -668,7 +669,7 @@
 
 
 {% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     initializeCharts();

@@ -1,4 +1,5 @@
 {% extends 'school_settings/base.html' %}
+{% load static %}
 
 {% block title %}{{ page_title }} - {{ system_settings.school_name }}{% endblock %}
 {% block sidebar_title %}{{ page_title }}{% endblock %}
@@ -851,7 +852,7 @@ function printLogDetails() {
         <head>
             <meta charset="UTF-8">
             <title>تفاصيل السجل #${currentLogId}</title>
-            <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+            <link rel="stylesheet" href="{% static 'vendor/cairo/cairo.css' %}">
             <style>
                 body { 
                     font-family: 'Cairo', sans-serif; 
@@ -885,7 +886,8 @@ function printLogDetails() {
                     border: 1px solid #ddd; 
                 }
             </style>
-        </head>
+            <link rel="icon" href="{% if SCHOOL.logo_url %}{{ SCHOOL.logo_url }}{% else %}{% static 'img/favicon.svg' %}{% endif %}">
+</head>
         <body>
             <div class="header">
                 <h2>تفاصيل السجل #${currentLogId}</h2>

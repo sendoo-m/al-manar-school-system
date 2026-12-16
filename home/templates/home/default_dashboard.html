@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}نظام إدارة مدرسة المنار{% endblock %}
+{% block title %}نظام إدارة {{ SCHOOL_NAME }}{% endblock %}
 
 {% block body_content %}
 <div class="d-flex align-items-center justify-content-center min-vh-100">
@@ -60,7 +60,7 @@
                                     </div>
                                     <div class="col-md-6">
                                         <small class="text-muted">البريد الإلكتروني:</small><br>
-                                        <span class="fw-bold">admin@almanar-school.com</span>
+                                        <span class="fw-bold">{{ SCHOOL.email|default:"—" }}</span>
                                     </div>
                                 </div>
                             </div>
@@ -94,7 +94,7 @@
                         <div class="mt-4 pt-3 border-top">
                             <div class="d-flex align-items-center justify-content-center text-muted">
                                 <i class="fas fa-school me-2"></i>
-                                <small>© 2025 مدرسة المنار - نظام إدارة المدرسة</small>
+                                <small>© {% now "Y" %} {{ SCHOOL_NAME }} - نظام إدارة المدرسة</small>
                             </div>
                         </div>
                     </div>

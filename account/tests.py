@@ -53,3 +53,25 @@ class LoginTests(TestCase):
         make_user(username='staff2')
         self.client.post(reverse('account:login'), {'username': 'staff2', 'password': 'wrong'})
         self.assertNotIn('_auth_user_id', self.client.session)
+
+
+class LoginNextRedirectTests(TestCase):
+    """بعد الدخول يرجع المستخدم للصفحة المطلوبة، ولا يُحوَّل لمواقع خارجية."""
+
+    def setUp(self):
+        make_superuser(username='boss')
+
+    def test_redirects_to_safe_next(self):
+        response = self.client.post(
+            reverse('account:login') + '?next=/students/',
+            {'username': 'boss', 'password': 'pass12345'},
+        )
+        self.assertEqual(response['Location'], '/students/')
+
+    def test_ignores_external_next(self):
+        response = self.client.post(
+            reverse('account:login'),
+            {'username': 'boss', 'password': 'pass12345', 'next': 'https://evil.example.com/'},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertNotIn('evil.example.com', response['Location'])

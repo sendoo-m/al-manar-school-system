@@ -6,6 +6,7 @@
     <title>{% block title %}{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'account/style.css' %}">
     {% block extra_head %}{% endblock %}
+    <link rel="icon" href="{% if SCHOOL.logo_url %}{{ SCHOOL.logo_url }}{% else %}{% static 'img/favicon.svg' %}{% endif %}">
 </head>
 <body>
     <header>

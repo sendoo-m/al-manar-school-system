@@ -1,3 +1,4 @@
+{% load static %}
 <!-- templates/payments/print_report.html -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -141,6 +142,7 @@
         .btn-primary { background: #007bff; color: white; }
         .btn-secondary { background: #6c757d; color: white; }
     </style>
+    <link rel="icon" href="{% if SCHOOL.logo_url %}{{ SCHOOL.logo_url }}{% else %}{% static 'img/favicon.svg' %}{% endif %}">
 </head>
 <body>
     <!-- أزرار التحكم -->
@@ -151,7 +153,7 @@
 
     <!-- الرأس -->
     <div class="header">
-        <h1>تقرير المدفوعات - مدرسة المنار</h1>
+        <h1>تقرير المدفوعات - {{ SCHOOL_NAME }}</h1>
         <p>{{ report_date|date:"l, d F Y - H:i" }}</p>
         {% if filters.date_from or filters.date_to %}
         <p>الفترة: من {{ filters.date_from|default:"البداية" }} إلى {{ filters.date_to|default:"اليوم" }}</p>
@@ -240,7 +242,7 @@
 
     <!-- الفوتر -->
     <div class="footer">
-        <p>© {{ report_date|date:"Y" }} مدرسة المنار للغات - جميع الحقوق محفوظة</p>
+        <p>© {{ report_date|date:"Y" }} {{ SCHOOL_NAME }} - جميع الحقوق محفوظة</p>
         <p>تم إنشاء هذا التقرير بواسطة: {{ user.get_full_name|default:user.username }} في {{ report_date|date:"d/m/Y H:i" }}</p>
     </div>
 </body>

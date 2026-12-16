@@ -441,13 +441,13 @@ class PaymentSettings(models.Model):
 
     school_name_ar = models.CharField(
         max_length=200,
-        default='مدرسة المنار الخاصة للغات',
+        default='اسم المدرسة',
         verbose_name='اسم المدرسة بالعربية'
     )
 
     school_name_en = models.CharField(
         max_length=200,
-        default='Al-Manar Private Language School',
+        default='School Name',
         verbose_name='اسم المدرسة بالإنجليزية'
     )
 

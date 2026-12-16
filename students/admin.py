@@ -23,8 +23,8 @@ from school_settings.models import AcademicYear as SettingsAcademicYear, GradeLe
 # تخصيص رأس لوحة الإدارة
 # ===================================
 
-admin.site.site_header = "نظام إدارة مدرسة المنار"
-admin.site.site_title = "إدارة مدرسة المنار"
+admin.site.site_header = "نظام إدارة المدرسة"
+admin.site.site_title = "إدارة المدرسة"
 admin.site.index_title = _('لوحة التحكم الرئيسية')
 
 
@@ -2794,8 +2794,8 @@ class ArchiveStudentAdmin(admin.ModelAdmin):
 # from school_settings.models import AcademicYear as SettingsAcademicYear, EducationLevel, GradeLevel
 
 # # تخصيص رأس لوحة الإدارة
-# admin.site.site_header = "نظام إدارة مدرسة المنار"
-# admin.site.site_title = "إدارة مدرسة المنار"
+# admin.site.site_header = "نظام إدارة المدرسة"
+# admin.site.site_title = "إدارة المدرسة"
 # admin.site.index_title = _('لوحة التحكم الرئيسية')
 
 # # مرشحات مخصصة

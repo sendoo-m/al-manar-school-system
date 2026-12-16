@@ -607,6 +607,6 @@ admin.site.index_title = "Main Dashboard"
 # create_user_groups()
 
 # # تخصيص عناوين لوحة الإدارة
-# admin.site.site_header = "نظام إدارة مدرسة المنار"
+# admin.site.site_header = "نظام إدارة المدرسة"
 # admin.site.site_title = "إدارة المدرسة"
 # admin.site.index_title = "لوحة التحكم الرئيسية"

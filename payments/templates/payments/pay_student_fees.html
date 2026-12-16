@@ -1,7 +1,7 @@
 <!-- templates/payments/pay_student_fees.html -->
 {% extends 'payments/base.html' %}
 
-{% block title %}دفع مصروفات للطالب {{ student.name }} - مدرسة المنار{% endblock %}
+{% block title %}دفع مصروفات للطالب {{ student.name }} - {{ SCHOOL_NAME }}{% endblock %}
 {% block page_title %}دفع مصروفات مدرسية{% endblock %}
 {% block page_subtitle %}دفع المصروفات المستحقة للطالب {{ student.name }} - {{ current_year.name|default:"العام الدراسي الحالي" }}{% endblock %}
 {% block page_icon %}<i class="fas fa-money-check-alt me-3"></i>{% endblock %}

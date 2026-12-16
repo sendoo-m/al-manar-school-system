@@ -1,9 +1,11 @@
 {% extends 'students/base.html' %}
+{% load static %}
 
 {% block content %}
 
 <head>
     <title>Unpaid Students</title>
+    <link rel="icon" href="{% if SCHOOL.logo_url %}{{ SCHOOL.logo_url }}{% else %}{% static 'img/favicon.svg' %}{% endif %}">
 </head>
 
     <h1>Unpaid Students</h1>

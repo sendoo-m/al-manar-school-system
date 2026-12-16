@@ -117,9 +117,9 @@ class Book(models.Model):
     BOOK_TYPE_CHOICES = (
         ('MINISTRY', 'كتاب وزاري'),
         ('WORKBOOK', 'كتاب تمارين وزاري'),
-        ('MANAR_BOOK', 'كتاب المنار'),
-        ('MANAR_SUMMARY', 'ملخص المنار'),
-        ('MANAR_EXERCISES', 'تمارين المنار'),
+        ('MANAR_BOOK', 'كتاب المدرسة'),
+        ('MANAR_SUMMARY', 'ملخص المدرسة'),
+        ('MANAR_EXERCISES', 'تمارين المدرسة'),
         ('REFERENCE', 'كتاب مرجعي'),
         ('DICTIONARY', 'قاموس'),
         ('ATLAS', 'أطلس'),

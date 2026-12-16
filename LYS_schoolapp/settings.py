@@ -217,6 +217,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # =====================================================
 
 LANGUAGE_CODE = 'ar'
+FORMAT_MODULE_PATH = ['LYS_schoolapp.formats']
 TIME_ZONE = 'Africa/Cairo'
 USE_I18N = True
 USE_TZ = True

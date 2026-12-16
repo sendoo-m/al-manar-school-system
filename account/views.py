@@ -64,6 +64,9 @@ def signup(request):
     return render(request, 'account/signup.html', {'form': form})
 
 
+from django.utils.http import url_has_allowed_host_and_scheme
+
+
 def login_view(request):
     """تسجيل الدخول وتوجيه المستخدم حسب الدور"""
     if request.method == 'POST':
@@ -80,10 +83,17 @@ def login_view(request):
                         request,
                         'حسابك غير نشط أو لم يتم تحديد دور لك. يرجى التواصل مع الإدارة.'
                     )
-                    return render(request, 'account/login.html', {'form': form})
+                    return render(request, 'account/login.html', {'form': form, 'next': request.POST.get('next') or request.GET.get('next', '')})
 
                 auth_login(request, user)
                 request.session['last_activity'] = time.time()
+
+                # الرجوع للصفحة المطلوبة قبل تسجيل الدخول (مع منع التحويل لمواقع خارجية)
+                next_url = request.POST.get('next') or request.GET.get('next')
+                if next_url and url_has_allowed_host_and_scheme(
+                    next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+                ):
+                    return redirect(next_url)
 
                 redirect_name = get_dashboard_redirect_name(user)
                 try:
@@ -95,7 +105,7 @@ def login_view(request):
     else:
         form = AuthenticationForm()
 
-    return render(request, 'account/login.html', {'form': form})
+    return render(request, 'account/login.html', {'form': form, 'next': request.POST.get('next') or request.GET.get('next', '')})
 
 
 @login_required

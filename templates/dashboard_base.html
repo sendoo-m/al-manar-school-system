@@ -12,10 +12,16 @@
                     {{ SCHOOL_NAME }}
                 </h4>
                 <small class="opacity-75">نظام الإدارة</small>
+                <!-- زر إظهار القائمة على الشاشات الصغيرة -->
+                <button class="btn btn-outline-light btn-sm d-lg-none mt-2 w-100" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#dashboardSidebarNav"
+                        aria-expanded="false" aria-controls="dashboardSidebarNav">
+                    <i class="fas fa-bars me-1"></i> القائمة
+                </button>
             </div>
 
             <!-- Navigation -->
-            <nav class="nav flex-column">
+            <nav class="nav flex-column collapse d-lg-flex" id="dashboardSidebarNav">
                 {% block sidebar_nav %}{% endblock %}
                 
                 <!-- User Info -->

@@ -1,0 +1,181 @@
+/* =====================================================================
+   theme.css — الهوية البصرية الموحّدة لكل أقسام النظام
+   يُحمَّل في نهاية <head> لكل قالب أساسي (بعد Bootstrap وأنماط القسم)،
+   فيوحّد الخطوط والألوان والبطاقات والجداول والنماذج بين التطبيقات،
+   مع إبقاء لون كل قسم المميز عبر المتغير --app-accent.
+   ===================================================================== */
+
+:root {
+    /* لون القسم: كل قالب أساسي يعرّف --primary-color وإلا يُستخدم الأزرق */
+    --app-accent: var(--primary-color, #2563eb);
+    --app-accent-soft: color-mix(in srgb, var(--app-accent) 12%, white);
+
+    --app-bg: #f4f6fb;
+    --app-surface: #ffffff;
+    --app-border: #e5e9f2;
+    --app-text: #1f2937;
+    --app-muted: #6b7280;
+
+    --app-radius: 14px;
+    --app-radius-sm: 10px;
+    --app-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 16px rgba(16, 24, 40, .06);
+    --app-shadow-hover: 0 8px 28px rgba(16, 24, 40, .12);
+
+    --app-font: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+
+    --bs-body-font-family: var(--app-font);
+    --bs-border-radius: var(--app-radius-sm);
+    --bs-border-radius-lg: var(--app-radius);
+}
+
+/* ---------- الأساسيات ---------- */
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: var(--app-font);
+    color: var(--app-text);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+/* خلفية موحّدة لصفحات النظام الداخلية (صفحة الدخول تحتفظ بتصميمها) */
+body.app-shell { background: var(--app-bg) !important; }
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { font-family: var(--app-font); font-weight: 700; }
+
+a { text-underline-offset: 3px; }
+
+::selection { background: var(--app-accent-soft); color: var(--app-text); }
+
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--app-accent) 45%, transparent); outline-offset: 2px; }
+
+/* الأرقام: أرقام متناسقة العرض في الجداول والإحصائيات */
+.table td, .table th, .stat-number, .stats-number, .amount, .money { font-variant-numeric: tabular-nums; }
+
+/* ---------- البطاقات ---------- */
+.card {
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius);
+    box-shadow: var(--app-shadow);
+    background: var(--app-surface);
+}
+.card > .card-header {
+    background: var(--app-surface);
+    border-bottom: 1px solid var(--app-border);
+    font-weight: 700;
+}
+.card > .card-header:first-child { border-radius: var(--app-radius) var(--app-radius) 0 0; }
+.card > .card-footer { background: #fafbfd; border-top: 1px solid var(--app-border); }
+
+/* ---------- رأس الصفحة الموحّد ---------- */
+.app-page-header {
+    display: flex; flex-wrap: wrap; gap: .75rem;
+    align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+.app-page-header .page-title { margin: 0; font-size: 1.5rem; font-weight: 800; }
+.app-page-header .page-subtitle { margin: .25rem 0 0; color: var(--app-muted); font-size: .95rem; }
+
+/* ---------- الأزرار ---------- */
+.btn { font-weight: 600; border-radius: var(--app-radius-sm); }
+.btn-sm { border-radius: 8px; }
+.btn:focus-visible { box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--app-accent) 30%, transparent); }
+
+/* ---------- النماذج ---------- */
+.form-control, .form-select {
+    border-radius: var(--app-radius-sm);
+    border-color: #d6dbe6;
+}
+.form-control:focus, .form-select:focus {
+    border-color: var(--app-accent);
+    box-shadow: 0 0 0 .2rem color-mix(in srgb, var(--app-accent) 18%, transparent);
+}
+.form-label { font-weight: 600; color: #374151; }
+.form-text, .text-muted { color: var(--app-muted) !important; }
+.is-invalid ~ .invalid-feedback, .errorlist { font-size: .875rem; }
+.errorlist { color: #dc2626; list-style: none; padding: 0; margin: .25rem 0 0; }
+
+/* ---------- الجداول ---------- */
+.table { --bs-table-bg: transparent; margin-bottom: 0; vertical-align: middle; }
+.table > thead th {
+    background: #f6f8fc;
+    color: #475467;
+    font-weight: 700;
+    font-size: .875rem;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--app-border);
+}
+.table > tbody > tr:hover > * { background: #f9fafc; }
+.table td { border-color: #eef1f6; }
+
+/* الجداول تُلف تلقائياً بـ .table-responsive عبر static/js/theme.js */
+.table-responsive { border-radius: var(--app-radius-sm); -webkit-overflow-scrolling: touch; }
+
+/* ---------- الشارات والتنبيهات ---------- */
+.badge { font-weight: 600; border-radius: 999px; padding: .4em .75em; }
+.alert { border-radius: var(--app-radius-sm); border-width: 0; border-inline-start: 4px solid currentColor; }
+.alert-success { color: #05603a; background: #ecfdf3; }
+.alert-danger, .alert-error { color: #b42318; background: #fef3f2; }
+.alert-warning { color: #93370d; background: #fffaeb; }
+.alert-info { color: #026aa2; background: #f0f9ff; }
+
+/* ---------- الحالة الفارغة ---------- */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--app-muted);
+}
+.empty-state i, .empty-state .empty-icon {
+    font-size: 3rem;
+    color: color-mix(in srgb, var(--app-accent) 35%, #cbd5e1);
+    margin-bottom: 1rem;
+    display: block;
+}
+.empty-state h5 { color: var(--app-text); }
+
+/* ---------- الترقيم ---------- */
+.pagination .page-link { border-radius: 8px !important; margin: 0 .15rem; color: var(--app-accent); }
+.pagination .page-item.active .page-link { background: var(--app-accent); border-color: var(--app-accent); color: #fff; }
+
+/* ---------- النوافذ المنبثقة ---------- */
+.modal-content { border: 0; border-radius: var(--app-radius); box-shadow: 0 24px 64px rgba(16, 24, 40, .25); }
+.modal-header, .modal-footer { border-color: var(--app-border); }
+
+/* ---------- شريط التمرير ---------- */
+* { scrollbar-width: thin; scrollbar-color: #c7cfdc transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #c7cfdc; border-radius: 8px; }
+
+/* ---------- الشاشات الصغيرة ---------- */
+/* القوائم الجانبية المخفية خارج الشاشة لا تسبب تمريراً أفقياً */
+@media (max-width: 991.98px) {
+    html, body.app-shell { overflow-x: clip; }
+}
+
+@media (max-width: 767.98px) {
+    .app-page-header { flex-direction: column; align-items: stretch; }
+    .app-page-header .btn { width: 100%; }
+    .card-body { padding: 1rem; }
+    .table { font-size: .875rem; }
+    .btn-group { flex-wrap: wrap; }
+    .top-header, .page-header-bar { flex-wrap: wrap; gap: .75rem; }
+    h1, .h1 { font-size: 1.5rem; }
+    h2, .h2 { font-size: 1.3rem; }
+}
+
+/* ---------- تقليل الحركة لمن يفضّل ذلك ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ---------- الطباعة ---------- */
+@media print {
+    @page { margin: 12mm; }
+    body, body.app-shell { background: #fff !important; color: #000; }
+    .sidebar, nav.sidebar, .navbar, .top-navbar, .topbar, .btn, .no-print,
+    .breadcrumb, .pagination, .alert-dismissible .btn-close, footer.app-footer { display: none !important; }
+    .main-content, .content-wrapper, main { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+    .card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
+    .table > thead th { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    a[href]::after { content: none !important; }
+}

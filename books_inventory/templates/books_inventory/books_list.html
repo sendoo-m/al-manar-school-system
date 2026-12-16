@@ -35,10 +35,10 @@
                                 <option value="MINISTRY" {% if book_type_filter == 'MINISTRY' %}selected{% endif %}>كتاب وزاري</option>
                                 <option value="WORKBOOK" {% if book_type_filter == 'WORKBOOK' %}selected{% endif %}>كتاب تمارين وزاري</option>
                             </optgroup>
-                            <optgroup label="مواد المنار">
-                                <option value="MANAR_BOOK" {% if book_type_filter == 'MANAR_BOOK' %}selected{% endif %}>كتاب المنار</option>
-                                <option value="MANAR_SUMMARY" {% if book_type_filter == 'MANAR_SUMMARY' %}selected{% endif %}>ملخص المنار</option>
-                                <option value="MANAR_EXERCISES" {% if book_type_filter == 'MANAR_EXERCISES' %}selected{% endif %}>تمارين المنار</option>
+                            <optgroup label="مواد المدرسة">
+                                <option value="MANAR_BOOK" {% if book_type_filter == 'MANAR_BOOK' %}selected{% endif %}>كتاب المدرسة</option>
+                                <option value="MANAR_SUMMARY" {% if book_type_filter == 'MANAR_SUMMARY' %}selected{% endif %}>ملخص المدرسة</option>
+                                <option value="MANAR_EXERCISES" {% if book_type_filter == 'MANAR_EXERCISES' %}selected{% endif %}>تمارين المدرسة</option>
                             </optgroup>
                             <optgroup label="أخرى">
                                 <option value="REFERENCE" {% if book_type_filter == 'REFERENCE' %}selected{% endif %}>كتاب مرجعي</option>
@@ -91,7 +91,7 @@
     <div class="col-md-3">
         <div class="card text-center bg-warning text-white">
             <div class="card-body py-3">
-                <h6><i class="fas fa-star"></i> مواد المنار</h6>
+                <h6><i class="fas fa-star"></i> مواد المدرسة</h6>
                 <h4>{{ manar_books_count|default:0 }}</h4>
             </div>
         </div>
@@ -174,15 +174,15 @@
                                             </span>
                                         {% elif book.book_type == 'MANAR_BOOK' %}
                                             <span class="badge bg-warning">
-                                                <i class="fas fa-star"></i> كتاب المنار
+                                                <i class="fas fa-star"></i> كتاب المدرسة
                                             </span>
                                         {% elif book.book_type == 'MANAR_SUMMARY' %}
                                             <span class="badge bg-success">
-                                                <i class="fas fa-clipboard-list"></i> ملخص المنار
+                                                <i class="fas fa-clipboard-list"></i> ملخص المدرسة
                                             </span>
                                         {% elif book.book_type == 'MANAR_EXERCISES' %}
                                             <span class="badge bg-info">
-                                                <i class="fas fa-pencil-alt"></i> تمارين المنار
+                                                <i class="fas fa-pencil-alt"></i> تمارين المدرسة
                                             </span>
                                         {% else %}
                                             <span class="badge bg-secondary">{{ book.get_book_type_display }}</span>

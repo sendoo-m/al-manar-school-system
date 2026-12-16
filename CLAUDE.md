@@ -35,6 +35,10 @@ python manage.py setup_school --name "..." # brand a new installation
   methods inside `transaction.atomic()`.
 - Never hardcode the school name in templates: use `{{ SCHOOL_NAME }}` / `{{ SCHOOL.logo_url }}`
   (from `LYS_schoolapp/context_processors.py`).
+- Finance access: superusers are trusted unless `TRUSTED_ADMIN_USERNAMES` is set
+  (`core/permissions.py`). Non-superusers need an active system role to log in.
+- Static assets are vendored in `static/vendor/` (works offline); shared look is
+  `static/css/theme.css` + `static/js/theme.js` — don't add CDN links.
 - Use `logging.getLogger(__name__)`, not `print`, for errors.
 - UI text is Arabic; keep templates RTL and extend the app's `base.html`.
 - After touching payments/treasury/students/inventory, run the `school-flow-test` skill.
