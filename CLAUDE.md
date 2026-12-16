@@ -39,6 +39,11 @@ python manage.py setup_school --name "..." # brand a new installation
   (`core/permissions.py`). Non-superusers need an active system role to log in.
 - Static assets are vendored in `static/vendor/` (works offline); shared look is
   `static/css/theme.css` + `static/js/theme.js` — don't add CDN links.
+- `/admin/` is English, the main site Arabic. Model labels keep the Arabic text as msgid
+  (`gettext_lazy`) with English in `<app>/locale/en`. After adding labels run
+  `python tools/i18n/wrap_strings.py <app>/models.py` then `python tools/i18n/build_po.py <app> --missing`
+  and translate (`--apply file.json`). Admin-only strings in admin.py are written in English directly.
+  Financial records are read-only in the admin once approved — use the Approve/Cancel actions.
 - Use `logging.getLogger(__name__)`, not `print`, for errors.
 - UI text is Arabic; keep templates RTL and extend the app's `base.html`.
 - After touching payments/treasury/students/inventory, run the `school-flow-test` skill.
