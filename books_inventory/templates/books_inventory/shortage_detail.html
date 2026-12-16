@@ -1,0 +1,82 @@
+{% extends 'books_inventory/base.html' %}
+
+{% block title %}{{ page_title }} - مخزن الكتب{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'books_inventory:inventory_home' %}">الرئيسية</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'books_inventory:shortages_list' %}">النواقص</a></li>
+                <li class="breadcrumb-item active">{{ shortage.item_name }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning">
+                <h4 class="mb-0"><i class="fas fa-exclamation-triangle"></i> بلاغ نقص: {{ shortage.item_name }}</h4>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless mb-0">
+                    <tr><th class="w-25">نوع العنصر</th><td>{{ shortage.get_item_type_display }}</td></tr>
+                    <tr><th>العنصر</th><td>
+                        {{ shortage.item_name }}
+                        {% if shortage.book %}<a href="{% url 'books_inventory:book_detail' shortage.book.pk %}" class="ms-2"><i class="fas fa-external-link-alt"></i></a>
+                        {% elif shortage.notebook %}<a href="{% url 'books_inventory:notebook_detail' shortage.notebook.pk %}" class="ms-2"><i class="fas fa-external-link-alt"></i></a>
+                        {% elif shortage.supply %}<a href="{% url 'books_inventory:supply_detail' shortage.supply.pk %}" class="ms-2"><i class="fas fa-external-link-alt"></i></a>{% endif %}
+                    </td></tr>
+                    <tr><th>المخزون وقت البلاغ</th><td><span class="badge bg-secondary">{{ shortage.current_stock }}</span></td></tr>
+                    <tr><th>الكمية المطلوبة</th><td><span class="badge bg-info">{{ shortage.required_quantity }}</span></td></tr>
+                    <tr><th>كمية النقص</th><td><span class="badge bg-danger">{{ shortage.shortage_quantity }}</span></td></tr>
+                    {% if related_item %}<tr><th>المخزون الحالي</th><td><span class="badge bg-primary">{{ related_item.current_stock }}</span></td></tr>{% endif %}
+                    <tr><th>الأولوية</th><td>{{ shortage.get_priority_display }}</td></tr>
+                    <tr><th>الحالة</th><td><span class="badge {% if shortage.status == 'RESOLVED' %}bg-success{% elif shortage.status == 'REPORTED' %}bg-warning text-dark{% else %}bg-info{% endif %}">{{ shortage.get_status_display }}</span></td></tr>
+                    <tr><th>مُبلغ بواسطة</th><td>{{ shortage.reported_by.get_full_name|default:shortage.reported_by.username }}</td></tr>
+                    <tr><th>تاريخ البلاغ</th><td>{{ shortage.reported_date|date:"Y-m-d H:i" }}</td></tr>
+                    {% if shortage.resolved_date %}<tr><th>تاريخ الحل</th><td>{{ shortage.resolved_date|date:"Y-m-d H:i" }}</td></tr>{% endif %}
+                </table>
+                {% if shortage.notes %}
+                <div class="alert alert-light mt-3 mb-0" style="white-space: pre-line;"><strong>ملاحظات:</strong>
+{{ shortage.notes }}</div>
+                {% endif %}
+                {% if shortage.resolution_notes %}
+                <div class="alert alert-success mt-3 mb-0" style="white-space: pre-line;"><strong>ملاحظات الحل:</strong>
+{{ shortage.resolution_notes }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-sync-alt"></i> تحديث حالة البلاغ</h5>
+            </div>
+            <form method="post" action="{% url 'books_inventory:update_shortage_status' shortage.pk %}">
+                {% csrf_token %}
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">الحالة الجديدة</label>
+                        <select name="status" class="form-select" required>
+                            {% for code, label in status_choices %}
+                            <option value="{{ code }}" {% if shortage.status == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label">ملاحظات</label>
+                        <textarea name="notes" class="form-control" rows="3" placeholder="مثال: تم طلب الكمية من المورد"></textarea>
+                    </div>
+                </div>
+                <div class="card-footer text-end">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

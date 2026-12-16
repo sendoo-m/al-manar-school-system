@@ -63,6 +63,10 @@ from docx.enum.section import WD_SECTION
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 # ===================================
 # 🔧 الدوال المساعدة
 # ===================================
@@ -1043,7 +1047,7 @@ def all_reports(request):
             }
 
         except Exception as e:
-            print(f"خطأ في حساب الإحصائيات المالية: {e}")
+            logger.exception("خطأ في حساب الإحصائيات المالية")
             financial_stats = {
                 'total_fees_from_settings': Decimal('0.00'),
                 'total_calculated_fees': Decimal('0.00'),
@@ -1101,7 +1105,7 @@ def all_reports(request):
                     current_year
                 )
             except Exception as e:
-                print(f"خطأ في حساب مالية المرحلة {level.name}: {e}")
+                logger.exception("خطأ في حساب مالية المرحلة %s", level.name)
                 level_financial = {
                     'total_students': students_count,
                     'total_fees': Decimal('0.00'),
@@ -1150,7 +1154,7 @@ def all_reports(request):
                     current_year
                 )
             except Exception as e:
-                print(f"خطأ في حساب مالية الصف {grade.name}: {e}")
+                logger.exception("خطأ في حساب مالية الصف %s", grade.name)
                 grade_financial = {
                     'students_count': students_count,
                     'fee_per_student': Decimal('0.00'),

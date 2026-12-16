@@ -207,27 +207,9 @@ class Book(models.Model):
         return f'{icons.get(self.book_type, "")} {self.get_book_type_display()}'
     
     def update_stock(self):
-        """تحديث المخزون المتاح"""
+        """إعادة حساب المخزون المتاح وحفظ كل عدادات المخزون"""
         self.available_stock = self.total_stock - self.distributed_count - self.damaged_count
-        self.save()
-
-    # في نموذج Book
-    def update_stock(self):
-        """تحديث المخزون المتاح"""
-        self.available_stock = self.total_stock - self.distributed_count - self.damaged_count
-        self.save(update_fields=['available_stock'])
-
-    # في نموذج Notebook
-    def update_stock(self):
-        """تحديث المخزون المتاح"""
-        self.available_stock = self.total_stock - self.distributed_count - self.damaged_count
-        self.save(update_fields=['available_stock'])
-
-    # في نموذج SchoolSupply
-    def update_stock(self):
-        """تحديث المخزون المتاح"""
-        self.available_stock = self.total_stock - self.distributed_count - self.damaged_count
-        self.save(update_fields=['available_stock'])
+        self.save(update_fields=['total_stock', 'distributed_count', 'damaged_count', 'available_stock', 'updated_at'])
 
     
     @property
@@ -259,7 +241,7 @@ class Book(models.Model):
         
         # إذا كان لديك نموذج للتوزيع
         try:
-            distributed = BookDistributionItem.objects.filter(book=self).aggregate(
+            distributed = BookDistributionItem.objects.filter(book=self, is_distributed=True).aggregate(
                 total_distributed=Sum('quantity_distributed')
             )['total_distributed'] or 0
             return distributed
@@ -284,9 +266,9 @@ class Book(models.Model):
         """تحديث أرقام المخزون من إيصالات الاستلام"""
         self.total_stock = self.actual_total_stock
         self.damaged_count = self.actual_damaged_count
-        # يمكن أيضاً تحديث distributed_count إذا كان موجود
-        self.available_stock = self.actual_available_stock
-        self.save(update_fields=['total_stock', 'damaged_count', 'available_stock'])
+        self.distributed_count = self.actual_distributed_count
+        self.available_stock = self.total_stock - self.distributed_count - self.damaged_count
+        self.save(update_fields=['total_stock', 'damaged_count', 'distributed_count', 'available_stock'])
 
 # نموذج الكراسات
 class Notebook(models.Model):
@@ -466,6 +448,57 @@ class StockReceipt(models.Model):
         super().save(*args, **kwargs)
 
 
+
+# ============================================================================
+# حركة المخزون — المكان الوحيد الذي يغيّر عدادات المخزون
+# ============================================================================
+
+def adjust_item_stock(item, total=0, distributed=0, damaged=0):
+    """
+    تعديل عدادات مخزون عنصر (كتاب/كراسة/أداة) بشكل ذري على مستوى قاعدة البيانات
+    باستخدام F() لتجنب الكتابة فوق قيم قديمة، ثم إعادة حساب المخزون المتاح.
+    """
+    if not (total or distributed or damaged):
+        return
+    model = type(item)
+    model.objects.filter(pk=item.pk).update(
+        total_stock=F('total_stock') + total,
+        distributed_count=F('distributed_count') + distributed,
+        damaged_count=F('damaged_count') + damaged,
+    )
+    model.objects.filter(pk=item.pk).update(
+        available_stock=F('total_stock') - F('distributed_count') - F('damaged_count'),
+    )
+    item.refresh_from_db(fields=['total_stock', 'distributed_count', 'damaged_count', 'available_stock'])
+
+
+def _distributed_effect(quantity_distributed, is_distributed):
+    return quantity_distributed if (is_distributed and quantity_distributed > 0) else 0
+
+
+def _save_distribution_item(instance, item_field, *args, **kwargs):
+    """
+    حفظ عنصر توزيع وتطبيق فرق الكمية الموزعة فقط على المخزون،
+    حتى لا تُخصم الكمية مرة أخرى عند كل حفظ.
+    """
+    model = type(instance)
+    old_effect = 0
+    if instance.pk:
+        old = model.objects.filter(pk=instance.pk).values('quantity_distributed', 'is_distributed').first()
+        if old:
+            old_effect = _distributed_effect(old['quantity_distributed'], old['is_distributed'])
+
+    new_effect = _distributed_effect(instance.quantity_distributed, instance.is_distributed)
+    if new_effect and not instance.distribution_date:
+        instance.distribution_date = timezone.now()
+
+    models.Model.save(instance, *args, **kwargs)
+
+    delta = new_effect - old_effect
+    if delta:
+        adjust_item_stock(getattr(instance, item_field), distributed=delta)
+
+
 # نموذج تفاصيل استلام الكتب
 class BookReceiptItem(models.Model):
     receipt = models.ForeignKey(StockReceipt, on_delete=models.CASCADE, related_name='book_items', verbose_name="الإيصال")
@@ -481,12 +514,12 @@ class BookReceiptItem(models.Model):
     
     def save(self, *args, **kwargs):
         self.total_cost = self.unit_cost * self.quantity_received
+        is_new = self._state.adding
         super().save(*args, **kwargs)
         
-        # تحديث مخزون الكتاب
-        self.book.total_stock += self.quantity_received
-        self.book.damaged_count += self.quantity_damaged
-        self.book.update_stock()
+        # تحديث مخزون الكتاب مرة واحدة عند إنشاء العنصر (الحذف يُعالج في إشارة post_delete)
+        if is_new:
+            adjust_item_stock(self.book, total=self.quantity_received, damaged=self.quantity_damaged)
 
 
 # نموذج تفاصيل استلام الكراسات
@@ -504,12 +537,12 @@ class NotebookReceiptItem(models.Model):
     
     def save(self, *args, **kwargs):
         self.total_cost = self.unit_cost * self.quantity_received
+        is_new = self._state.adding
         super().save(*args, **kwargs)
         
-        # تحديث مخزون الكراسة
-        self.notebook.total_stock += self.quantity_received
-        self.notebook.damaged_count += self.quantity_damaged
-        self.notebook.update_stock()
+        # تحديث مخزون الكراسة مرة واحدة عند إنشاء العنصر (الحذف يُعالج في إشارة post_delete)
+        if is_new:
+            adjust_item_stock(self.notebook, total=self.quantity_received, damaged=self.quantity_damaged)
 
 
 # نموذج تفاصيل استلام الأدوات المدرسية
@@ -527,12 +560,12 @@ class SupplyReceiptItem(models.Model):
     
     def save(self, *args, **kwargs):
         self.total_cost = self.unit_cost * self.quantity_received
+        is_new = self._state.adding
         super().save(*args, **kwargs)
         
-        # تحديث مخزون الأداة المدرسية
-        self.supply.total_stock += self.quantity_received
-        self.supply.damaged_count += self.quantity_damaged
-        self.supply.update_stock()
+        # تحديث مخزون الأداة المدرسية مرة واحدة عند إنشاء العنصر (الحذف يُعالج في إشارة post_delete)
+        if is_new:
+            adjust_item_stock(self.supply, total=self.quantity_received, damaged=self.quantity_damaged)
 
 
 # نموذج توزيع المواد على الطلاب - إصلاح max_length
@@ -590,15 +623,7 @@ class BookDistributionItem(models.Model):
         verbose_name_plural = "توزيعات الكتب"
     
     def save(self, *args, **kwargs):
-        if self.is_distributed and self.quantity_distributed > 0:
-            # تحديث مخزون الكتاب
-            self.book.distributed_count += self.quantity_distributed
-            self.book.update_stock()
-            
-            if not self.distribution_date:
-                self.distribution_date = timezone.now()
-        
-        super().save(*args, **kwargs)
+        _save_distribution_item(self, 'book', *args, **kwargs)
 
 
 # نموذج تفاصيل توزيع الكراسات
@@ -616,14 +641,7 @@ class NotebookDistributionItem(models.Model):
         verbose_name_plural = "توزيعات الكراسات"
     
     def save(self, *args, **kwargs):
-        if self.is_distributed and self.quantity_distributed > 0:
-            self.notebook.distributed_count += self.quantity_distributed
-            self.notebook.update_stock()
-            
-            if not self.distribution_date:
-                self.distribution_date = timezone.now()
-        
-        super().save(*args, **kwargs)
+        _save_distribution_item(self, 'notebook', *args, **kwargs)
 
 
 # نموذج تفاصيل توزيع الأدوات المدرسية
@@ -641,14 +659,7 @@ class SupplyDistributionItem(models.Model):
         verbose_name_plural = "توزيعات الأدوات المدرسية"
     
     def save(self, *args, **kwargs):
-        if self.is_distributed and self.quantity_distributed > 0:
-            self.supply.distributed_count += self.quantity_distributed
-            self.supply.update_stock()
-            
-            if not self.distribution_date:
-                self.distribution_date = timezone.now()
-        
-        super().save(*args, **kwargs)
+        _save_distribution_item(self, 'supply', *args, **kwargs)
 
 
 # نموذج تسجيل النواقص
@@ -771,3 +782,54 @@ class ShortageReport(models.Model):
         if notes:
             self.notes = f"{self.notes}\n\nحُل في {timezone.now().strftime('%Y-%m-%d %H:%M')}: {notes}" if self.notes else f"حُل في {timezone.now().strftime('%Y-%m-%d %H:%M')}: {notes}"
         self.save()
+
+# ============================================================================
+# إرجاع المخزون عند حذف عناصر الاستلام أو التوزيع
+# (يعمل أيضاً مع الحذف الجماعي QuerySet.delete() والحذف المتتالي)
+# ============================================================================
+
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
+
+
+def _reverse_receipt_item(instance, item_field):
+    item = getattr(instance, item_field, None)
+    if item is not None and type(item).objects.filter(pk=item.pk).exists():
+        adjust_item_stock(item, total=-instance.quantity_received, damaged=-instance.quantity_damaged)
+
+
+def _reverse_distribution_item(instance, item_field):
+    effect = _distributed_effect(instance.quantity_distributed, instance.is_distributed)
+    item = getattr(instance, item_field, None)
+    if effect and item is not None and type(item).objects.filter(pk=item.pk).exists():
+        adjust_item_stock(item, distributed=-effect)
+
+
+@receiver(post_delete, sender=BookReceiptItem)
+def _book_receipt_item_deleted(sender, instance, **kwargs):
+    _reverse_receipt_item(instance, 'book')
+
+
+@receiver(post_delete, sender=NotebookReceiptItem)
+def _notebook_receipt_item_deleted(sender, instance, **kwargs):
+    _reverse_receipt_item(instance, 'notebook')
+
+
+@receiver(post_delete, sender=SupplyReceiptItem)
+def _supply_receipt_item_deleted(sender, instance, **kwargs):
+    _reverse_receipt_item(instance, 'supply')
+
+
+@receiver(post_delete, sender=BookDistributionItem)
+def _book_distribution_item_deleted(sender, instance, **kwargs):
+    _reverse_distribution_item(instance, 'book')
+
+
+@receiver(post_delete, sender=NotebookDistributionItem)
+def _notebook_distribution_item_deleted(sender, instance, **kwargs):
+    _reverse_distribution_item(instance, 'notebook')
+
+
+@receiver(post_delete, sender=SupplyDistributionItem)
+def _supply_distribution_item_deleted(sender, instance, **kwargs):
+    _reverse_distribution_item(instance, 'supply')

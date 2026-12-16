@@ -1,0 +1,99 @@
+<!-- treasury_management/templates/treasury_management/account_category_detail.html -->
+{% extends 'treasury_management/base.html' %}
+{% load humanize %}
+
+{% block title %}تفاصيل التصنيف - {{ category.name }}{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'treasury_management:account_categories_list' %}">تصنيفات الحسابات</a></li>
+<li class="breadcrumb-item active">{{ category.name }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0 mb-4" style="border-radius: 20px; overflow: hidden;">
+    <div class="card-header text-white py-4 d-flex justify-content-between align-items-center flex-wrap gap-2"
+         style="background: linear-gradient(135deg, #ff9800, #f57c00);">
+        <div>
+            <h4 class="mb-1"><i class="fas fa-folder-open ms-2"></i> {{ category.name }}</h4>
+            <p class="mb-0 opacity-75">
+                الكود: {{ category.code }} — النوع: {{ category.get_category_type_display }}
+                {% if category.parent %} — التصنيف الأب: {{ category.parent.name }}{% endif %}
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <span class="badge {% if category.is_active %}bg-success{% else %}bg-secondary{% endif %} fs-6">
+                {% if category.is_active %}نشط{% else %}غير نشط{% endif %}
+            </span>
+            <a href="{% url 'treasury_management:edit_account_category' category.pk %}" class="btn btn-light btn-sm">
+                <i class="fas fa-edit ms-1"></i> تعديل
+            </a>
+        </div>
+    </div>
+    {% if category.description %}
+    <div class="card-body border-bottom">
+        <p class="mb-0 text-muted">{{ category.description }}</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="card shadow-sm border-0" style="border-radius: 20px; overflow: hidden;">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="fas fa-list ms-2 text-warning"></i> حسابات التصنيف ({{ accounts|length }})</h5>
+        <a href="{% url 'treasury_management:add_account' %}" class="btn btn-success btn-sm">
+            <i class="fas fa-plus ms-1"></i> إضافة حساب
+        </a>
+    </div>
+    <div class="card-body p-0">
+        {% if accounts %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>الكود</th>
+                        <th>اسم الحساب</th>
+                        <th>الخزنة المرتبطة</th>
+                        <th>الرصيد</th>
+                        <th>الحالة</th>
+                        <th class="text-center">إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for account in accounts %}
+                    <tr>
+                        <td><code>{{ account.code }}</code></td>
+                        <td class="fw-bold">{{ account.name }}</td>
+                        <td>
+                            {% if account.linked_treasury %}
+                            <a href="{% url 'treasury_management:treasury_detail' account.linked_treasury.pk %}">{{ account.linked_treasury.name }}</a>
+                            {% else %}<span class="text-muted">—</span>{% endif %}
+                        </td>
+                        <td class="fw-bold {% if account.display_balance < 0 %}text-danger{% else %}text-success{% endif %}">
+                            {{ account.display_balance|floatformat:2|intcomma }}
+                        </td>
+                        <td>
+                            <span class="badge {% if account.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                {% if account.is_active %}نشط{% else %}غير نشط{% endif %}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <a href="{% url 'treasury_management:account_statement' account.id %}" class="btn btn-sm btn-outline-info" title="كشف الحساب">
+                                <i class="fas fa-file-invoice"></i>
+                            </a>
+                            <a href="{% url 'treasury_management:edit_account' account.id %}" class="btn btn-sm btn-outline-primary" title="تعديل">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="fas fa-folder-open fa-3x mb-3 opacity-50"></i>
+            <p class="mb-0">لا توجد حسابات في هذا التصنيف بعد</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

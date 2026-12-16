@@ -1,0 +1,132 @@
+{% extends 'books_inventory/base.html' %}
+{% load static %}
+
+{% block title %}تعديل الأداة - {{ supply.name }} - مخزن الكتب{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'books_inventory:inventory_home' %}">الرئيسية</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'books_inventory:supplies_list' %}">الأدوات المدرسية</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'books_inventory:supply_detail' supply.pk %}">{{ supply.name }}</a></li>
+                <li class="breadcrumb-item active">تعديل</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4><i class="fas fa-edit"></i> تعديل الأداة المدرسية: {{ supply.name }}</h4>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="card-body">
+                    
+                    <!-- معلومات الأداة الأساسية -->
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label class="form-label">اسم الأداة المدرسية <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="name" required value="{{ supply.name }}" placeholder="أدخل اسم الأداة">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="mb-3">
+                                <label class="form-label">الفئة <span class="text-danger">*</span></label>
+                                <select class="form-select" name="category" required>
+                                    <option value="">اختر الفئة</option>
+                                    {% for category_code, category_name in category_choices %}
+                                    <option value="{{ category_code }}" {% if supply.category == category_code %}selected{% endif %}>{{ category_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- تفاصيل الأداة -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">وحدة القياس <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="unit" required value="{{ supply.unit }}" placeholder="مثال: قطعة، علبة، دستة">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">سعر التكلفة (ج.م)</label>
+                                <input type="number" class="form-control" name="cost_price" min="0" step="0.01" value="{{ supply.cost_price|stringformat:'s' }}" placeholder="0.00">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label class="form-label">الحد الأدنى للمخزون</label>
+                                <input type="number" class="form-control" name="minimum_stock_level" min="0" value="{{ supply.minimum_stock_level }}">
+                                <div class="form-text">سيتم التنبيه عند انخفاض المخزون عن هذا الرقم</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- الوصف -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="mb-3">
+                                <label class="form-label">وصف الأداة</label>
+                                <textarea class="form-control" name="description" rows="3" placeholder="وصف مفصل للأداة المدرسية ومواصفاتها">{{ supply.description }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- الصفوف الدراسية -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <label class="form-label">الصفوف الدراسية المرتبطة</label>
+                            <div class="row">
+                                {% with selected_grades=supply.grade_levels.all %}{% for grade in grade_levels %}
+                                <div class="col-md-4 col-lg-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="grade_levels" value="{{ grade.id }}" id="grade_{{ grade.id }}" {% if grade in selected_grades %}checked{% endif %}>
+                                        <label class="form-check-label" for="grade_{{ grade.id }}">
+                                            {{ grade.education_level.name }} - {{ grade.name }}
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endfor %}{% endwith %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- الحالة -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="is_active" {% if supply.is_active %}checked{% endif %}>
+                                <label class="form-check-label" for="is_active">
+                                    <strong>أداة نشطة</strong>
+                                    <br><small class="text-muted">يمكن استلامها وتوزيعها</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+                
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'books_inventory:supply_detail' supply.pk %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> إلغاء
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> حفظ التعديلات
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -153,6 +153,9 @@
         <a href="{% url 'books_inventory:edit_receipt' receipt.pk %}" class="btn btn-light btn-sm">
             <i class="fas fa-edit"></i> تعديل
         </a>
+        <a href="{% url 'books_inventory:delete_receipt' receipt.pk %}" class="btn btn-outline-light btn-sm">
+            <i class="fas fa-trash"></i> حذف
+        </a>
     </div>
 </div>
 

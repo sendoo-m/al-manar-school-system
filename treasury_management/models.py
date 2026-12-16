@@ -322,12 +322,19 @@ class Transaction(models.Model):
         self.full_clean()
 
         with db_transaction.atomic():
-            Transaction.objects.select_for_update().filter(pk=self.pk).first()
+            # قفل السجل وإعادة قراءته لمنع الاعتماد المزدوج عند الضغط مرتين أو من جهازين
+            locked = Transaction.objects.select_for_update().get(pk=self.pk)
+            if locked.is_approved or locked.is_cancelled:
+                self.is_approved = locked.is_approved
+                self.is_cancelled = locked.is_cancelled
+                if locked.is_cancelled:
+                    raise ValidationError('لا يمكن اعتماد عملية ملغية.')
+                return
+            self.update_balances()
             self.is_approved = True
             self.approved_by = user
             self.approved_at = timezone.now()
             self.save(update_fields=['is_approved', 'approved_by', 'approved_at', 'updated_at'])
-            self.update_balances()
 
     def cancel(self, reason, user):
         """إلغاء العملية وعكس تأثيرها إذا كانت معتمدة"""
@@ -337,8 +344,11 @@ class Transaction(models.Model):
             raise ValidationError('يجب إدخال سبب الإلغاء.')
 
         with db_transaction.atomic():
-            Transaction.objects.select_for_update().filter(pk=self.pk).first()
-            if self.is_approved:
+            locked = Transaction.objects.select_for_update().get(pk=self.pk)
+            if locked.is_cancelled:
+                self.is_cancelled = True
+                return
+            if locked.is_approved:
                 self.reverse_balances()
             self.is_cancelled = True
             self.cancellation_reason = reason
@@ -348,57 +358,74 @@ class Transaction(models.Model):
                 'is_cancelled', 'cancellation_reason', 'cancelled_by', 'cancelled_at', 'updated_at'
             ])
 
+    # ----------------------------------------------------------
+    # تحديث الأرصدة: يتم على مستوى قاعدة البيانات (F) داخل نفس المعاملة
+    # حتى لا تضيع أي حركة عند تزامن عمليتين على نفس الخزنة.
+    # ----------------------------------------------------------
+
+    @staticmethod
+    def _locked_balance(account_id):
+        return Account.objects.select_for_update().values_list('current_balance', flat=True).get(pk=account_id)
+
+    @staticmethod
+    def _add_to_balance(account_id, delta):
+        Account.objects.filter(pk=account_id).update(
+            current_balance=models.F('current_balance') + delta,
+            updated_at=timezone.now(),
+        )
+
+    def _refresh_balance_objects(self):
+        for obj in (self.account if self.account_id else None,
+                    self.treasury.account if self.treasury_id else None,
+                    self.to_treasury.account if self.to_treasury_id else None):
+            if obj is not None:
+                obj.refresh_from_db(fields=['current_balance', 'updated_at'])
+
     def update_balances(self):
         """تحديث الأرصدة حسب نوع العملية"""
         amount = Decimal(self.amount)
+        treasury_account_id = self.treasury.account_id
 
         if self.transaction_type == 'INCOME':
-            self.treasury.account.current_balance += amount
-            self.account.current_balance += amount
-            self.treasury.account.save(update_fields=['current_balance', 'updated_at'])
-            self.account.save(update_fields=['current_balance', 'updated_at'])
+            self._add_to_balance(treasury_account_id, amount)
+            self._add_to_balance(self.account_id, amount)
 
         elif self.transaction_type == 'EXPENSE':
-            if self.treasury.account.current_balance < amount:
+            if self._locked_balance(treasury_account_id) < amount:
                 raise ValidationError('الرصيد غير كافٍ في الخزنة.')
-            self.treasury.account.current_balance -= amount
-            self.account.current_balance += amount
-            self.treasury.account.save(update_fields=['current_balance', 'updated_at'])
-            self.account.save(update_fields=['current_balance', 'updated_at'])
+            self._add_to_balance(treasury_account_id, -amount)
+            self._add_to_balance(self.account_id, amount)
 
         elif self.transaction_type == 'TRANSFER':
             if not self.to_treasury_id:
                 raise ValidationError('يجب تحديد الخزنة المحول إليها.')
-            if self.treasury.account.current_balance < amount:
+            if self._locked_balance(treasury_account_id) < amount:
                 raise ValidationError('الرصيد غير كافٍ في الخزنة المحول منها.')
-            self.treasury.account.current_balance -= amount
-            self.to_treasury.account.current_balance += amount
-            self.treasury.account.save(update_fields=['current_balance', 'updated_at'])
-            self.to_treasury.account.save(update_fields=['current_balance', 'updated_at'])
+            self._add_to_balance(treasury_account_id, -amount)
+            self._add_to_balance(self.to_treasury.account_id, amount)
+
+        self._refresh_balance_objects()
 
     def reverse_balances(self):
         """عكس تأثير العملية على الأرصدة عند الإلغاء"""
         amount = Decimal(self.amount)
+        treasury_account_id = self.treasury.account_id
 
         if self.transaction_type == 'INCOME':
-            self.treasury.account.current_balance -= amount
-            self.account.current_balance -= amount
-            self.treasury.account.save(update_fields=['current_balance', 'updated_at'])
-            self.account.save(update_fields=['current_balance', 'updated_at'])
+            self._add_to_balance(treasury_account_id, -amount)
+            self._add_to_balance(self.account_id, -amount)
 
         elif self.transaction_type == 'EXPENSE':
-            self.treasury.account.current_balance += amount
-            self.account.current_balance -= amount
-            self.treasury.account.save(update_fields=['current_balance', 'updated_at'])
-            self.account.save(update_fields=['current_balance', 'updated_at'])
+            self._add_to_balance(treasury_account_id, amount)
+            self._add_to_balance(self.account_id, -amount)
 
         elif self.transaction_type == 'TRANSFER':
             if not self.to_treasury_id:
                 raise ValidationError('لا يمكن عكس تحويل بدون خزنة محول إليها.')
-            self.treasury.account.current_balance += amount
-            self.to_treasury.account.current_balance -= amount
-            self.treasury.account.save(update_fields=['current_balance', 'updated_at'])
-            self.to_treasury.account.save(update_fields=['current_balance', 'updated_at'])
+            self._add_to_balance(treasury_account_id, amount)
+            self._add_to_balance(self.to_treasury.account_id, -amount)
+
+        self._refresh_balance_objects()
 
 
 # ============================================================
@@ -545,12 +572,17 @@ class DailyExpense(models.Model):
         if self.is_approved:
             return
         with db_transaction.atomic():
+            locked = DailyExpense.objects.select_for_update().get(pk=self.pk)
+            if locked.is_approved:
+                self.is_approved = True
+                return
+            # اعتماد العملية المالية أولاً: لو الرصيد غير كافٍ لا يُعتمد المصروف
+            if self.transaction and not self.transaction.is_approved:
+                self.transaction.approve(user)
             self.is_approved = True
             self.approved_by = user
             self.approved_at = timezone.now()
             self.save(update_fields=['is_approved', 'approved_by', 'approved_at'])
-            if self.transaction and not self.transaction.is_approved:
-                self.transaction.approve(user)
 
 
 # ============================================================

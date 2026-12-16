@@ -88,7 +88,7 @@
                             <tr class="{% if shortage.priority == 'HIGH' %}table-danger{% elif shortage.priority == 'MEDIUM' %}table-warning{% endif %}">
                                 <td>
                                     <div>
-                                        <strong>{{ shortage.item_name }}</strong>
+                                        <strong><a href="{% url 'books_inventory:shortage_detail' shortage.pk %}">{{ shortage.item_name }}</a></strong>
                                         {% if shortage.book %}
                                         <br><small class="text-muted">
                                             <a href="{% url 'books_inventory:book_detail' shortage.book.pk %}">

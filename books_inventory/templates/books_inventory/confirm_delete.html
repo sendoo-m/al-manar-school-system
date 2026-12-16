@@ -1,0 +1,49 @@
+{% extends 'books_inventory/base.html' %}
+
+{% block title %}{{ page_title }} - مخزن الكتب{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-danger shadow-sm">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="fas fa-trash-alt"></i> {{ page_title }}</h4>
+            </div>
+            <div class="card-body">
+                <p class="fs-5">
+                    هل أنت متأكد من حذف {{ object_label }}
+                    <strong>"{{ object_name }}"</strong>؟
+                </p>
+                {% if warnings %}
+                <div class="alert alert-warning">
+                    <h6 class="alert-heading"><i class="fas fa-exclamation-triangle"></i> تنبيه</h6>
+                    <ul class="mb-0">
+                        {% for warning in warnings %}<li>{{ warning }}</li>{% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                {% if blocked %}
+                <div class="alert alert-danger mb-0">
+                    <i class="fas fa-ban"></i> {{ blocked }}
+                </div>
+                {% else %}
+                <p class="text-danger mb-0"><i class="fas fa-info-circle"></i> لا يمكن التراجع عن هذا الإجراء.</p>
+                {% endif %}
+            </div>
+            <div class="card-footer d-flex justify-content-between">
+                <a href="{{ cancel_url }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-right"></i> إلغاء
+                </a>
+                {% if not blocked %}
+                <form method="post" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash-alt"></i> تأكيد الحذف
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

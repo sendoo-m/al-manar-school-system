@@ -46,6 +46,7 @@ urlpatterns = [
     path('receipts/add/', views.add_receipt, name='add_receipt'),
     path('receipts/<int:pk>/', views.receipt_detail, name='receipt_detail'),
     path('receipts/<int:pk>/edit/', views.edit_receipt, name='edit_receipt'),
+    path('receipts/<int:pk>/delete/', views.delete_receipt, name='delete_receipt'),
     
     # ===== إدارة توزيعات الطلاب =====
     # القائمة والإنشاء
@@ -77,6 +78,8 @@ urlpatterns = [
     
     # ===== النواقص والتقارير =====
     path('shortages/', views.shortages_list, name='shortages_list'),
+    path('shortages/<int:pk>/', views.shortage_detail, name='shortage_detail'),
+    path('shortages/<int:pk>/status/', views.update_shortage_status, name='update_shortage_status'),
     path('reports/', views.inventory_reports, name='inventory_reports'),
     path('export/<str:export_type>/', views.export_inventory_report, name='export_report'),
     
