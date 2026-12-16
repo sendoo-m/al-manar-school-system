@@ -632,7 +632,10 @@ def confirm_delete_student(request, student_id):
             )
 
             student_name = student.name
-            student.delete()
+            # الأرشفة تحذف سجلات الطالب، لكن المبالغ المحصّلة تبقى في الخزينة
+            from payments.treasury_sync import keep_treasury_entries
+            with keep_treasury_entries():
+                student.delete()
 
             messages.success(
                 request,

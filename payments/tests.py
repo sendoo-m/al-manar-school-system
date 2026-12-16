@@ -220,3 +220,35 @@ class PaymentsAdminTests(TestCase):
         self.assertNotIn('name="amount_paid"', self.client.get(url).content.decode())
         delete_url = reverse('admin:payments_tuition_delete', args=[self.tuition.pk])
         self.assertEqual(self.client.get(delete_url).status_code, 403)
+
+
+class StudentArchiveKeepsTreasuryTests(TestCase):
+    """أرشفة طالب دفع مصروفاته لا يجب أن تُنقص رصيد الخزينة (المال تم تحصيله)."""
+
+    def setUp(self):
+        self.user = make_superuser(username=TRUSTED_ADMIN)
+        self.t = TreasurySetup(opening=Decimal('1000'))
+        self.year = make_academic_year()
+        self.student = make_student()
+        tuition = Tuition.objects.create(
+            student=self.student, academic_year=self.year, fee_type='TUITION',
+            installment_number=1, amount_tuition=Decimal('2000'),
+        )
+        PaymentRecord.objects.create(tuition=tuition, amount_paid=Decimal('700'),
+                                     payment_method='cash', payment_user=self.user.username)
+
+    def test_archiving_student_keeps_collected_money(self):
+        from students.models import ArchiveStudent, Student
+
+        self.assertEqual(self.t.balance, Decimal('1700'))
+        self.client.force_login(self.user)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse('students:confirm_delete_student', args=[self.student.pk]))
+        self.assertFalse(Student.objects.filter(pk=self.student.pk).exists())
+        self.assertTrue(ArchiveStudent.objects.exists())
+        self.assertEqual(self.t.balance, Decimal('1700'))
+
+    def test_deleting_a_wrong_payment_still_reverses(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            PaymentRecord.objects.get().delete()
+        self.assertEqual(self.t.balance, Decimal('1000'))

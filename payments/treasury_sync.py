@@ -12,6 +12,8 @@
 إعادة المزامنة لاحقاً بالأمر: python manage.py sync_payments_to_treasury
 """
 import logging
+import threading
+from contextlib import contextmanager
 from decimal import Decimal
 
 from django.conf import settings
@@ -161,3 +163,27 @@ def unsynced_records():
         related_model=RELATED_MODEL, is_cancelled=False
     ).values_list('related_id', flat=True)
     return PaymentRecord.objects.filter(~Q(pk__in=linked)).select_related('tuition', 'tuition__student')
+
+
+_state = threading.local()
+
+
+@contextmanager
+def keep_treasury_entries():
+    """
+    حذف سجلات الدفع داخل هذا السياق لا يلغي قيودها في الخزينة.
+
+    يُستخدم عند أرشفة الطالب: المال تم تحصيله فعلاً ويجب أن يبقى في الخزينة،
+    بينما حذف دفعة مُدخلة بالخطأ (خارج هذا السياق) يعكس القيد كالمعتاد.
+    """
+    previous = getattr(_state, 'keep', False)
+    _state.keep = True
+    try:
+        yield
+    finally:
+        _state.keep = previous
+
+
+def treasury_entries_kept():
+    return getattr(_state, 'keep', False)
+
