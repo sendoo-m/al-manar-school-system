@@ -7,6 +7,7 @@ from django.db.models import Sum
 from django.utils import timezone
 
 from school_settings.models import AcademicYear
+from django.utils.translation import gettext, gettext_lazy as _, pgettext_lazy
 
 
 # ============================================================
@@ -17,30 +18,30 @@ class AccountCategory(models.Model):
     """تصنيفات الحسابات"""
 
     CATEGORY_TYPES = [
-        ('REVENUE', 'إيرادات'),
-        ('EXPENSE', 'مصروفات'),
-        ('ASSET', 'أصول'),
-        ('LIABILITY', 'خصوم'),
-        ('EQUITY', 'حقوق الملكية'),
+        ('REVENUE', _('إيرادات')),
+        ('EXPENSE', _('مصروفات')),
+        ('ASSET', _('أصول')),
+        ('LIABILITY', _('خصوم')),
+        ('EQUITY', _('حقوق الملكية')),
     ]
 
-    name = models.CharField(max_length=100, verbose_name='اسم التصنيف')
-    category_type = models.CharField(max_length=15, choices=CATEGORY_TYPES, verbose_name='نوع التصنيف')
+    name = models.CharField(max_length=100, verbose_name=_('اسم التصنيف'))
+    category_type = models.CharField(max_length=15, choices=CATEGORY_TYPES, verbose_name=_('نوع التصنيف'))
     parent = models.ForeignKey(
         'self',
         on_delete=models.CASCADE,
         null=True,
         blank=True,
         related_name='children',
-        verbose_name='التصنيف الرئيسي'
+        verbose_name=_('التصنيف الرئيسي')
     )
-    code = models.CharField(max_length=20, unique=True, verbose_name='كود التصنيف')
-    description = models.TextField(blank=True, verbose_name='الوصف')
-    is_active = models.BooleanField(default=True, verbose_name='نشط')
+    code = models.CharField(max_length=20, unique=True, verbose_name=_('كود التصنيف'))
+    description = models.TextField(blank=True, verbose_name=_('الوصف'))
+    is_active = models.BooleanField(default=True, verbose_name=_('نشط'))
 
     class Meta:
-        verbose_name = 'تصنيف الحساب'
-        verbose_name_plural = 'تصنيفات الحسابات'
+        verbose_name = _('تصنيف الحساب')
+        verbose_name_plural = _('تصنيفات الحسابات')
         ordering = ['code']
 
     def __str__(self):
@@ -54,20 +55,20 @@ class Account(models.Model):
         AccountCategory,
         on_delete=models.CASCADE,
         related_name='accounts',
-        verbose_name='التصنيف'
+        verbose_name=_('التصنيف')
     )
-    name = models.CharField(max_length=150, verbose_name='اسم الحساب')
-    code = models.CharField(max_length=30, unique=True, verbose_name='كود الحساب')
-    description = models.TextField(blank=True, verbose_name='وصف الحساب')
-    opening_balance = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name='الرصيد الافتتاحي')
-    current_balance = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name='الرصيد الحالي')
-    is_active = models.BooleanField(default=True, verbose_name='نشط')
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
-    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
+    name = models.CharField(max_length=150, verbose_name=_('اسم الحساب'))
+    code = models.CharField(max_length=30, unique=True, verbose_name=_('كود الحساب'))
+    description = models.TextField(blank=True, verbose_name=_('وصف الحساب'))
+    opening_balance = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name=_('الرصيد الافتتاحي'))
+    current_balance = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name=_('الرصيد الحالي'))
+    is_active = models.BooleanField(default=True, verbose_name=_('نشط'))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_('تاريخ التحديث'))
 
     class Meta:
-        verbose_name = 'حساب مالي'
-        verbose_name_plural = 'الحسابات المالية'
+        verbose_name = _('حساب مالي')
+        verbose_name_plural = _('الحسابات المالية')
         ordering = ['code']
 
     def __str__(self):
@@ -85,34 +86,34 @@ class Account(models.Model):
 class Treasury(models.Model):
     """خزائن المدرسة"""
 
-    name = models.CharField(max_length=100, verbose_name='اسم الخزنة')
-    code = models.CharField(max_length=20, unique=True, verbose_name='كود الخزنة')
+    name = models.CharField(max_length=100, verbose_name=_('اسم الخزنة'))
+    code = models.CharField(max_length=20, unique=True, verbose_name=_('كود الخزنة'))
     account = models.OneToOneField(
         Account,
         on_delete=models.CASCADE,
         related_name='treasury',
-        verbose_name='الحساب المالي'
+        verbose_name=_('الحساب المالي')
     )
     responsible_person = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        verbose_name='المسؤول'
+        verbose_name=_('المسؤول')
     )
-    location = models.CharField(max_length=100, blank=True, verbose_name='الموقع')
-    max_limit = models.DecimalField(max_digits=15, decimal_places=2, null=True, blank=True, verbose_name='الحد الأقصى')
-    min_limit = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name='الحد الأدنى')
-    is_active = models.BooleanField(default=True, verbose_name='نشطة')
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    location = models.CharField(max_length=100, blank=True, verbose_name=_('الموقع'))
+    max_limit = models.DecimalField(max_digits=15, decimal_places=2, null=True, blank=True, verbose_name=_('الحد الأقصى'))
+    min_limit = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name=_('الحد الأدنى'))
+    is_active = models.BooleanField(default=True, verbose_name=_('نشطة'))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
 
     class Meta:
-        verbose_name = 'خزنة'
-        verbose_name_plural = 'الخزائن'
+        verbose_name = _('خزنة')
+        verbose_name_plural = _('الخزائن')
         ordering = ['name']
 
     def __str__(self):
-        return f"{self.name} - الرصيد: {self.current_balance}"
+        return gettext('%(name)s - الرصيد: %(balance)s') % {'name': self.name, 'balance': self.current_balance}
 
     @property
     def current_balance(self):
@@ -122,7 +123,7 @@ class Treasury(models.Model):
 
     def clean(self):
         if self.account_id and self.account.category.category_type != 'ASSET':
-            raise ValidationError('حساب الخزنة يجب أن يكون من نوع أصول.')
+            raise ValidationError(gettext('حساب الخزنة يجب أن يكون من نوع أصول.'))
 
 
 # ============================================================
@@ -133,46 +134,46 @@ class Transaction(models.Model):
     """العمليات المالية"""
 
     TRANSACTION_TYPES = [
-        ('INCOME', 'إيراد'),
-        ('EXPENSE', 'مصروف'),
-        ('TRANSFER', 'تحويل'),
+        ('INCOME', _('إيراد')),
+        ('EXPENSE', _('مصروف')),
+        ('TRANSFER', _('تحويل')),
     ]
 
     SOURCE_TYPES = [
-        ('STUDENT_FEES', 'مصروفات دراسية'),
-        ('BUS_FEES', 'إيرادات الباص'),
-        ('ACTIVITY_FEES', 'إيرادات الأنشطة'),
-        ('BOOKS_SALES', 'إيرادات الكتب'),
-        ('UNIFORM_SALES', 'إيرادات الزي'),
-        ('OTHER_INCOME', 'إيراد آخر'),
-        ('DAILY_EXPENSE', 'مصروف يومي'),
-        ('SALARY', 'مرتبات'),
-        ('MAINTENANCE', 'صيانة'),
-        ('UTILITIES', 'مرافق'),
-        ('SUPPLIES', 'مستلزمات'),
-        ('TRANSPORTATION', 'نقل'),
-        ('OTHER_EXPENSE', 'مصروف آخر'),
-        ('TRANSFER', 'تحويل بين الخزائن'),
-        ('ADJUSTMENT', 'تسوية / جرد'),
+        ('STUDENT_FEES', _('مصروفات دراسية')),
+        ('BUS_FEES', _('إيرادات الباص')),
+        ('ACTIVITY_FEES', _('إيرادات الأنشطة')),
+        ('BOOKS_SALES', _('إيرادات الكتب')),
+        ('UNIFORM_SALES', _('إيرادات الزي')),
+        ('OTHER_INCOME', _('إيراد آخر')),
+        ('DAILY_EXPENSE', _('مصروف يومي')),
+        ('SALARY', _('مرتبات')),
+        ('MAINTENANCE', _('صيانة')),
+        ('UTILITIES', _('مرافق')),
+        ('SUPPLIES', _('مستلزمات')),
+        ('TRANSPORTATION', _('نقل')),
+        ('OTHER_EXPENSE', _('مصروف آخر')),
+        ('TRANSFER', _('تحويل بين الخزائن')),
+        ('ADJUSTMENT', _('تسوية / جرد')),
     ]
 
     PAYMENT_METHODS = [
-        ('CASH', 'نقدي'),
-        ('BANK_TRANSFER', 'تحويل بنكي'),
-        ('CHECK', 'شيك'),
-        ('CREDIT_CARD', 'كارت ائتماني'),
-        ('OTHER', 'أخرى'),
+        ('CASH', _('نقدي')),
+        ('BANK_TRANSFER', _('تحويل بنكي')),
+        ('CHECK', _('شيك')),
+        ('CREDIT_CARD', _('كارت ائتماني')),
+        ('OTHER', _('أخرى')),
     ]
 
-    transaction_number = models.CharField(max_length=30, unique=True, blank=True, verbose_name='رقم العملية')
-    transaction_type = models.CharField(max_length=10, choices=TRANSACTION_TYPES, verbose_name='نوع العملية')
-    source_type = models.CharField(max_length=30, choices=SOURCE_TYPES, blank=True, verbose_name='مصدر العملية')
+    transaction_number = models.CharField(max_length=30, unique=True, blank=True, verbose_name=_('رقم العملية'))
+    transaction_type = models.CharField(max_length=10, choices=TRANSACTION_TYPES, verbose_name=pgettext_lazy('treasury', 'نوع العملية'))
+    source_type = models.CharField(max_length=30, choices=SOURCE_TYPES, blank=True, verbose_name=_('مصدر العملية'))
 
     treasury = models.ForeignKey(
         Treasury,
         on_delete=models.CASCADE,
         related_name='transactions',
-        verbose_name='الخزنة'
+        verbose_name=_('الخزنة')
     )
     to_treasury = models.ForeignKey(
         Treasury,
@@ -180,39 +181,39 @@ class Transaction(models.Model):
         null=True,
         blank=True,
         related_name='incoming_transfers',
-        verbose_name='الخزنة المحول إليها'
+        verbose_name=_('الخزنة المحول إليها')
     )
     account = models.ForeignKey(
         Account,
         on_delete=models.CASCADE,
         related_name='transactions',
-        verbose_name='الحساب'
+        verbose_name=_('الحساب')
     )
 
-    amount = models.DecimalField(max_digits=15, decimal_places=2, verbose_name='المبلغ')
-    description = models.TextField(verbose_name='وصف العملية')
-    payment_method = models.CharField(max_length=20, choices=PAYMENT_METHODS, default='CASH', verbose_name='طريقة الدفع')
+    amount = models.DecimalField(max_digits=15, decimal_places=2, verbose_name=_('المبلغ'))
+    description = models.TextField(verbose_name=_('وصف العملية'))
+    payment_method = models.CharField(max_length=20, choices=PAYMENT_METHODS, default='CASH', verbose_name=_('طريقة الدفع'))
 
-    reference_number = models.CharField(max_length=50, blank=True, verbose_name='رقم المرجع')
-    notes = models.TextField(blank=True, verbose_name='ملاحظات')
+    reference_number = models.CharField(max_length=50, blank=True, verbose_name=_('رقم المرجع'))
+    notes = models.TextField(blank=True, verbose_name=_('ملاحظات'))
 
-    related_model = models.CharField(max_length=50, blank=True, verbose_name='النموذج المرتبط')
-    related_id = models.PositiveIntegerField(null=True, blank=True, verbose_name='معرف السجل المرتبط')
+    related_model = models.CharField(max_length=50, blank=True, verbose_name=_('النموذج المرتبط'))
+    related_id = models.PositiveIntegerField(null=True, blank=True, verbose_name=_('معرف السجل المرتبط'))
 
-    transaction_date = models.DateTimeField(default=timezone.now, verbose_name='تاريخ العملية')
+    transaction_date = models.DateTimeField(default=timezone.now, verbose_name=_('تاريخ العملية'))
     academic_year = models.ForeignKey(
         AcademicYear,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        verbose_name='العام الدراسي'
+        verbose_name=_('العام الدراسي')
     )
 
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='created_transactions',
-        verbose_name='أنشأ بواسطة'
+        verbose_name=_('أنشأ بواسطة')
     )
     approved_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -220,9 +221,9 @@ class Transaction(models.Model):
         null=True,
         blank=True,
         related_name='approved_transactions',
-        verbose_name='اعتمد بواسطة'
+        verbose_name=_('اعتمد بواسطة')
     )
-    approved_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الاعتماد')
+    approved_at = models.DateTimeField(null=True, blank=True, verbose_name=_('تاريخ الاعتماد'))
 
     cancelled_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -230,20 +231,20 @@ class Transaction(models.Model):
         null=True,
         blank=True,
         related_name='cancelled_transactions',
-        verbose_name='ألغيت بواسطة'
+        verbose_name=_('ألغيت بواسطة')
     )
-    cancelled_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الإلغاء')
+    cancelled_at = models.DateTimeField(null=True, blank=True, verbose_name=_('تاريخ الإلغاء'))
 
-    is_approved = models.BooleanField(default=False, verbose_name='معتمدة')
-    is_cancelled = models.BooleanField(default=False, verbose_name='ملغية')
-    cancellation_reason = models.TextField(blank=True, verbose_name='سبب الإلغاء')
+    is_approved = models.BooleanField(default=False, verbose_name=_('معتمدة'))
+    is_cancelled = models.BooleanField(default=False, verbose_name=_('ملغية'))
+    cancellation_reason = models.TextField(blank=True, verbose_name=_('سبب الإلغاء'))
 
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
-    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_('تاريخ التحديث'))
 
     class Meta:
-        verbose_name = 'عملية مالية'
-        verbose_name_plural = 'العمليات المالية'
+        verbose_name = _('عملية مالية')
+        verbose_name_plural = _('العمليات المالية')
         ordering = ['-transaction_date', '-created_at']
         indexes = [
             models.Index(fields=['transaction_type', 'is_approved', 'is_cancelled']),
@@ -257,21 +258,21 @@ class Transaction(models.Model):
 
     def clean(self):
         if self.amount is None or self.amount <= 0:
-            raise ValidationError('المبلغ يجب أن يكون أكبر من صفر.')
+            raise ValidationError(gettext('المبلغ يجب أن يكون أكبر من صفر.'))
 
         if self.transaction_type == 'INCOME':
             if self.account_id and self.account.category.category_type != 'REVENUE':
-                raise ValidationError('عملية الإيراد يجب أن ترتبط بحساب من نوع إيرادات.')
+                raise ValidationError(gettext('عملية الإيراد يجب أن ترتبط بحساب من نوع إيرادات.'))
 
         elif self.transaction_type == 'EXPENSE':
             if self.account_id and self.account.category.category_type != 'EXPENSE':
-                raise ValidationError('عملية المصروف يجب أن ترتبط بحساب من نوع مصروفات.')
+                raise ValidationError(gettext('عملية المصروف يجب أن ترتبط بحساب من نوع مصروفات.'))
 
         elif self.transaction_type == 'TRANSFER':
             if not self.to_treasury_id:
-                raise ValidationError('يجب اختيار الخزنة المحول إليها في عملية التحويل.')
+                raise ValidationError(gettext('يجب اختيار الخزنة المحول إليها في عملية التحويل.'))
             if self.to_treasury_id == self.treasury_id:
-                raise ValidationError('لا يمكن التحويل إلى نفس الخزنة.')
+                raise ValidationError(gettext('لا يمكن التحويل إلى نفس الخزنة.'))
 
     def save(self, *args, **kwargs):
         if not self.transaction_number:
@@ -315,30 +316,40 @@ class Transaction(models.Model):
     def approve(self, user):
         """اعتماد العملية وتحديث الأرصدة مرة واحدة فقط"""
         if self.is_cancelled:
-            raise ValidationError('لا يمكن اعتماد عملية ملغية.')
+            raise ValidationError(gettext('لا يمكن اعتماد عملية ملغية.'))
         if self.is_approved:
             return
 
         self.full_clean()
 
         with db_transaction.atomic():
-            Transaction.objects.select_for_update().filter(pk=self.pk).first()
+            # قفل السجل وإعادة قراءته لمنع الاعتماد المزدوج عند الضغط مرتين أو من جهازين
+            locked = Transaction.objects.select_for_update().get(pk=self.pk)
+            if locked.is_approved or locked.is_cancelled:
+                self.is_approved = locked.is_approved
+                self.is_cancelled = locked.is_cancelled
+                if locked.is_cancelled:
+                    raise ValidationError(gettext('لا يمكن اعتماد عملية ملغية.'))
+                return
+            self.update_balances()
             self.is_approved = True
             self.approved_by = user
             self.approved_at = timezone.now()
             self.save(update_fields=['is_approved', 'approved_by', 'approved_at', 'updated_at'])
-            self.update_balances()
 
     def cancel(self, reason, user):
         """إلغاء العملية وعكس تأثيرها إذا كانت معتمدة"""
         if self.is_cancelled:
             return
         if not reason:
-            raise ValidationError('يجب إدخال سبب الإلغاء.')
+            raise ValidationError(gettext('يجب إدخال سبب الإلغاء.'))
 
         with db_transaction.atomic():
-            Transaction.objects.select_for_update().filter(pk=self.pk).first()
-            if self.is_approved:
+            locked = Transaction.objects.select_for_update().get(pk=self.pk)
+            if locked.is_cancelled:
+                self.is_cancelled = True
+                return
+            if locked.is_approved:
                 self.reverse_balances()
             self.is_cancelled = True
             self.cancellation_reason = reason
@@ -348,57 +359,74 @@ class Transaction(models.Model):
                 'is_cancelled', 'cancellation_reason', 'cancelled_by', 'cancelled_at', 'updated_at'
             ])
 
+    # ----------------------------------------------------------
+    # تحديث الأرصدة: يتم على مستوى قاعدة البيانات (F) داخل نفس المعاملة
+    # حتى لا تضيع أي حركة عند تزامن عمليتين على نفس الخزنة.
+    # ----------------------------------------------------------
+
+    @staticmethod
+    def _locked_balance(account_id):
+        return Account.objects.select_for_update().values_list('current_balance', flat=True).get(pk=account_id)
+
+    @staticmethod
+    def _add_to_balance(account_id, delta):
+        Account.objects.filter(pk=account_id).update(
+            current_balance=models.F('current_balance') + delta,
+            updated_at=timezone.now(),
+        )
+
+    def _refresh_balance_objects(self):
+        for obj in (self.account if self.account_id else None,
+                    self.treasury.account if self.treasury_id else None,
+                    self.to_treasury.account if self.to_treasury_id else None):
+            if obj is not None:
+                obj.refresh_from_db(fields=['current_balance', 'updated_at'])
+
     def update_balances(self):
         """تحديث الأرصدة حسب نوع العملية"""
         amount = Decimal(self.amount)
+        treasury_account_id = self.treasury.account_id
 
         if self.transaction_type == 'INCOME':
-            self.treasury.account.current_balance += amount
-            self.account.current_balance += amount
-            self.treasury.account.save(update_fields=['current_balance', 'updated_at'])
-            self.account.save(update_fields=['current_balance', 'updated_at'])
+            self._add_to_balance(treasury_account_id, amount)
+            self._add_to_balance(self.account_id, amount)
 
         elif self.transaction_type == 'EXPENSE':
-            if self.treasury.account.current_balance < amount:
-                raise ValidationError('الرصيد غير كافٍ في الخزنة.')
-            self.treasury.account.current_balance -= amount
-            self.account.current_balance += amount
-            self.treasury.account.save(update_fields=['current_balance', 'updated_at'])
-            self.account.save(update_fields=['current_balance', 'updated_at'])
+            if self._locked_balance(treasury_account_id) < amount:
+                raise ValidationError(gettext('الرصيد غير كافٍ في الخزنة.'))
+            self._add_to_balance(treasury_account_id, -amount)
+            self._add_to_balance(self.account_id, amount)
 
         elif self.transaction_type == 'TRANSFER':
             if not self.to_treasury_id:
-                raise ValidationError('يجب تحديد الخزنة المحول إليها.')
-            if self.treasury.account.current_balance < amount:
-                raise ValidationError('الرصيد غير كافٍ في الخزنة المحول منها.')
-            self.treasury.account.current_balance -= amount
-            self.to_treasury.account.current_balance += amount
-            self.treasury.account.save(update_fields=['current_balance', 'updated_at'])
-            self.to_treasury.account.save(update_fields=['current_balance', 'updated_at'])
+                raise ValidationError(gettext('يجب تحديد الخزنة المحول إليها.'))
+            if self._locked_balance(treasury_account_id) < amount:
+                raise ValidationError(gettext('الرصيد غير كافٍ في الخزنة المحول منها.'))
+            self._add_to_balance(treasury_account_id, -amount)
+            self._add_to_balance(self.to_treasury.account_id, amount)
+
+        self._refresh_balance_objects()
 
     def reverse_balances(self):
         """عكس تأثير العملية على الأرصدة عند الإلغاء"""
         amount = Decimal(self.amount)
+        treasury_account_id = self.treasury.account_id
 
         if self.transaction_type == 'INCOME':
-            self.treasury.account.current_balance -= amount
-            self.account.current_balance -= amount
-            self.treasury.account.save(update_fields=['current_balance', 'updated_at'])
-            self.account.save(update_fields=['current_balance', 'updated_at'])
+            self._add_to_balance(treasury_account_id, -amount)
+            self._add_to_balance(self.account_id, -amount)
 
         elif self.transaction_type == 'EXPENSE':
-            self.treasury.account.current_balance += amount
-            self.account.current_balance -= amount
-            self.treasury.account.save(update_fields=['current_balance', 'updated_at'])
-            self.account.save(update_fields=['current_balance', 'updated_at'])
+            self._add_to_balance(treasury_account_id, amount)
+            self._add_to_balance(self.account_id, -amount)
 
         elif self.transaction_type == 'TRANSFER':
             if not self.to_treasury_id:
-                raise ValidationError('لا يمكن عكس تحويل بدون خزنة محول إليها.')
-            self.treasury.account.current_balance += amount
-            self.to_treasury.account.current_balance -= amount
-            self.treasury.account.save(update_fields=['current_balance', 'updated_at'])
-            self.to_treasury.account.save(update_fields=['current_balance', 'updated_at'])
+                raise ValidationError(gettext('لا يمكن عكس تحويل بدون خزنة محول إليها.'))
+            self._add_to_balance(treasury_account_id, amount)
+            self._add_to_balance(self.to_treasury.account_id, -amount)
+
+        self._refresh_balance_objects()
 
 
 # ============================================================
@@ -408,18 +436,18 @@ class Transaction(models.Model):
 class ExpenseCategory(models.Model):
     """تصنيفات المصروفات"""
 
-    name = models.CharField(max_length=100, verbose_name='اسم التصنيف')
-    code = models.CharField(max_length=20, unique=True, verbose_name='كود التصنيف')
-    account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='expense_categories', verbose_name='الحساب المرتبط')
-    description = models.TextField(blank=True, verbose_name='الوصف')
-    monthly_budget = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True, verbose_name='الميزانية الشهرية')
-    is_active = models.BooleanField(default=True, verbose_name='نشط')
-    created_at = models.DateTimeField(default=timezone.now, verbose_name='تاريخ الإنشاء')
-    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاريخ التحديث')
+    name = models.CharField(max_length=100, verbose_name=_('اسم التصنيف'))
+    code = models.CharField(max_length=20, unique=True, verbose_name=_('كود التصنيف'))
+    account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='expense_categories', verbose_name=_('الحساب المرتبط'))
+    description = models.TextField(blank=True, verbose_name=_('الوصف'))
+    monthly_budget = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True, verbose_name=_('الميزانية الشهرية'))
+    is_active = models.BooleanField(default=True, verbose_name=_('نشط'))
+    created_at = models.DateTimeField(default=timezone.now, verbose_name=_('تاريخ الإنشاء'))
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_('تاريخ التحديث'))
 
     class Meta:
-        verbose_name = 'تصنيف المصروفات'
-        verbose_name_plural = 'تصنيفات المصروفات'
+        verbose_name = _('تصنيف المصروفات')
+        verbose_name_plural = _('تصنيفات المصروفات')
         ordering = ['code']
 
     def __str__(self):
@@ -427,7 +455,7 @@ class ExpenseCategory(models.Model):
 
     def clean(self):
         if self.account_id and self.account.category.category_type != 'EXPENSE':
-            raise ValidationError('تصنيف المصروفات يجب أن يرتبط بحساب من نوع مصروفات.')
+            raise ValidationError(gettext('تصنيف المصروفات يجب أن يرتبط بحساب من نوع مصروفات.'))
 
     @property
     def current_month_spending(self):
@@ -456,44 +484,44 @@ class DailyExpense(models.Model):
     """المصروفات اليومية"""
 
     EXPENSE_TYPES = [
-        ('SALARIES', 'مرتبات'),
-        ('UTILITIES', 'مرافق'),
-        ('SUPPLIES', 'مستلزمات'),
-        ('MAINTENANCE', 'صيانة'),
-        ('MARKETING', 'دعاية'),
-        ('TRANSPORTATION', 'نقل'),
-        ('OTHER', 'أخرى'),
+        ('SALARIES', _('مرتبات')),
+        ('UTILITIES', _('مرافق')),
+        ('SUPPLIES', _('مستلزمات')),
+        ('MAINTENANCE', _('صيانة')),
+        ('MARKETING', _('دعاية')),
+        ('TRANSPORTATION', _('نقل')),
+        ('OTHER', _('أخرى')),
     ]
 
-    expense_number = models.CharField(max_length=30, unique=True, blank=True, verbose_name='رقم المصروف')
-    category = models.ForeignKey(ExpenseCategory, on_delete=models.CASCADE, related_name='daily_expenses', verbose_name='التصنيف')
-    expense_type = models.CharField(max_length=20, choices=EXPENSE_TYPES, verbose_name='نوع المصروف')
-    description = models.TextField(verbose_name='وصف المصروف')
-    amount = models.DecimalField(max_digits=12, decimal_places=2, verbose_name='المبلغ')
+    expense_number = models.CharField(max_length=30, unique=True, blank=True, verbose_name=_('رقم المصروف'))
+    category = models.ForeignKey(ExpenseCategory, on_delete=models.CASCADE, related_name='daily_expenses', verbose_name=_('التصنيف'))
+    expense_type = models.CharField(max_length=20, choices=EXPENSE_TYPES, verbose_name=_('نوع المصروف'))
+    description = models.TextField(verbose_name=_('وصف المصروف'))
+    amount = models.DecimalField(max_digits=12, decimal_places=2, verbose_name=_('المبلغ'))
 
-    vendor_name = models.CharField(max_length=100, blank=True, verbose_name='اسم المورد')
-    invoice_number = models.CharField(max_length=50, blank=True, verbose_name='رقم الفاتورة')
-    notes = models.TextField(blank=True, verbose_name='ملاحظات')
+    vendor_name = models.CharField(max_length=100, blank=True, verbose_name=_('اسم المورد'))
+    invoice_number = models.CharField(max_length=50, blank=True, verbose_name=_('رقم الفاتورة'))
+    notes = models.TextField(blank=True, verbose_name=_('ملاحظات'))
 
-    expense_date = models.DateField(default=timezone.localdate, verbose_name='تاريخ المصروف')
+    expense_date = models.DateField(default=timezone.localdate, verbose_name=_('تاريخ المصروف'))
     transaction = models.OneToOneField(
         Transaction,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name='daily_expense',
-        verbose_name='العملية المالية'
+        verbose_name=_('العملية المالية')
     )
 
-    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='created_daily_expenses', verbose_name='أنشأ بواسطة')
-    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_expenses', verbose_name='اعتمد بواسطة')
-    approved_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الاعتماد')
-    is_approved = models.BooleanField(default=False, verbose_name='معتمد')
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='created_daily_expenses', verbose_name=_('أنشأ بواسطة'))
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_expenses', verbose_name=_('اعتمد بواسطة'))
+    approved_at = models.DateTimeField(null=True, blank=True, verbose_name=_('تاريخ الاعتماد'))
+    is_approved = models.BooleanField(default=False, verbose_name=_('معتمد'))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
 
     class Meta:
-        verbose_name = 'مصروف يومي'
-        verbose_name_plural = 'المصروفات اليومية'
+        verbose_name = _('مصروف يومي')
+        verbose_name_plural = _('المصروفات اليومية')
         ordering = ['-expense_date', '-created_at']
 
     def __str__(self):
@@ -545,12 +573,17 @@ class DailyExpense(models.Model):
         if self.is_approved:
             return
         with db_transaction.atomic():
+            locked = DailyExpense.objects.select_for_update().get(pk=self.pk)
+            if locked.is_approved:
+                self.is_approved = True
+                return
+            # اعتماد العملية المالية أولاً: لو الرصيد غير كافٍ لا يُعتمد المصروف
+            if self.transaction and not self.transaction.is_approved:
+                self.transaction.approve(user)
             self.is_approved = True
             self.approved_by = user
             self.approved_at = timezone.now()
             self.save(update_fields=['is_approved', 'approved_by', 'approved_at'])
-            if self.transaction and not self.transaction.is_approved:
-                self.transaction.approve(user)
 
 
 # ============================================================
@@ -560,18 +593,18 @@ class DailyExpense(models.Model):
 class TreasurySnapshot(models.Model):
     """لقطة يومية للخزنة"""
 
-    treasury = models.ForeignKey(Treasury, on_delete=models.CASCADE, related_name='snapshots', verbose_name='الخزنة')
-    snapshot_date = models.DateField(verbose_name='تاريخ اللقطة')
-    opening_balance = models.DecimalField(max_digits=15, decimal_places=2, verbose_name='الرصيد الافتتاحي')
-    closing_balance = models.DecimalField(max_digits=15, decimal_places=2, verbose_name='الرصيد الختامي')
-    total_income = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name='إجمالي الإيرادات')
-    total_expenses = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name='إجمالي المصروفات')
-    transactions_count = models.IntegerField(default=0, verbose_name='عدد العمليات')
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    treasury = models.ForeignKey(Treasury, on_delete=models.CASCADE, related_name='snapshots', verbose_name=_('الخزنة'))
+    snapshot_date = models.DateField(verbose_name=_('تاريخ اللقطة'))
+    opening_balance = models.DecimalField(max_digits=15, decimal_places=2, verbose_name=_('الرصيد الافتتاحي'))
+    closing_balance = models.DecimalField(max_digits=15, decimal_places=2, verbose_name=_('الرصيد الختامي'))
+    total_income = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name=_('إجمالي الإيرادات'))
+    total_expenses = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name=pgettext_lazy('treasury', 'إجمالي المصروفات'))
+    transactions_count = models.IntegerField(default=0, verbose_name=_('عدد العمليات'))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
 
     class Meta:
-        verbose_name = 'لقطة الخزنة اليومية'
-        verbose_name_plural = 'لقطات الخزنة اليومية'
+        verbose_name = _('لقطة الخزنة اليومية')
+        verbose_name_plural = _('لقطات الخزنة اليومية')
         unique_together = ['treasury', 'snapshot_date']
         ordering = ['-snapshot_date']
 
@@ -582,19 +615,19 @@ class TreasurySnapshot(models.Model):
 class DailyClosing(models.Model):
     """قفل اليومية لكل خزنة"""
 
-    treasury = models.ForeignKey(Treasury, on_delete=models.CASCADE, related_name='daily_closings', verbose_name='الخزنة')
-    closing_date = models.DateField(verbose_name='تاريخ القفل')
-    opening_balance = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name='رصيد بداية اليوم')
-    total_income = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name='إجمالي الداخل')
-    total_expenses = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name='إجمالي الخارج')
-    closing_balance = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name='رصيد نهاية اليوم')
-    closed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, verbose_name='أغلق بواسطة')
-    closed_at = models.DateTimeField(auto_now_add=True, verbose_name='وقت القفل')
-    notes = models.TextField(blank=True, verbose_name='ملاحظات')
+    treasury = models.ForeignKey(Treasury, on_delete=models.CASCADE, related_name='daily_closings', verbose_name=_('الخزنة'))
+    closing_date = models.DateField(verbose_name=_('تاريخ القفل'))
+    opening_balance = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name=_('رصيد بداية اليوم'))
+    total_income = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name=_('إجمالي الداخل'))
+    total_expenses = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name=_('إجمالي الخارج'))
+    closing_balance = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name=_('رصيد نهاية اليوم'))
+    closed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, verbose_name=_('أغلق بواسطة'))
+    closed_at = models.DateTimeField(auto_now_add=True, verbose_name=_('وقت القفل'))
+    notes = models.TextField(blank=True, verbose_name=_('ملاحظات'))
 
     class Meta:
-        verbose_name = 'قفل يومية'
-        verbose_name_plural = 'قفل اليوميات'
+        verbose_name = _('قفل يومية')
+        verbose_name_plural = _('قفل اليوميات')
         unique_together = ['treasury', 'closing_date']
         ordering = ['-closing_date']
 
@@ -605,21 +638,21 @@ class DailyClosing(models.Model):
 class TreasuryReconciliation(models.Model):
     """جرد وتسوية الخزنة"""
 
-    treasury = models.ForeignKey(Treasury, on_delete=models.CASCADE, related_name='reconciliations', verbose_name='الخزنة')
-    reconciliation_date = models.DateField(default=timezone.localdate, verbose_name='تاريخ الجرد')
-    book_balance = models.DecimalField(max_digits=15, decimal_places=2, verbose_name='الرصيد الدفتري')
-    actual_balance = models.DecimalField(max_digits=15, decimal_places=2, verbose_name='الرصيد الفعلي')
-    difference = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name='الفرق')
-    reason = models.TextField(blank=True, verbose_name='سبب الفرق')
-    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_reconciliations', verbose_name='تم الجرد بواسطة')
-    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_reconciliations', verbose_name='تم الاعتماد بواسطة')
-    approved_at = models.DateTimeField(null=True, blank=True, verbose_name='تاريخ الاعتماد')
-    is_approved = models.BooleanField(default=False, verbose_name='معتمد')
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    treasury = models.ForeignKey(Treasury, on_delete=models.CASCADE, related_name='reconciliations', verbose_name=_('الخزنة'))
+    reconciliation_date = models.DateField(default=timezone.localdate, verbose_name=_('تاريخ الجرد'))
+    book_balance = models.DecimalField(max_digits=15, decimal_places=2, verbose_name=_('الرصيد الدفتري'))
+    actual_balance = models.DecimalField(max_digits=15, decimal_places=2, verbose_name=_('الرصيد الفعلي'))
+    difference = models.DecimalField(max_digits=15, decimal_places=2, default=0, verbose_name=_('الفرق'))
+    reason = models.TextField(blank=True, verbose_name=_('سبب الفرق'))
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_reconciliations', verbose_name=_('تم الجرد بواسطة'))
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_reconciliations', verbose_name=_('تم الاعتماد بواسطة'))
+    approved_at = models.DateTimeField(null=True, blank=True, verbose_name=_('تاريخ الاعتماد'))
+    is_approved = models.BooleanField(default=False, verbose_name=_('معتمد'))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
 
     class Meta:
-        verbose_name = 'جرد خزنة'
-        verbose_name_plural = 'جرد الخزائن'
+        verbose_name = _('جرد خزنة')
+        verbose_name_plural = _('جرد الخزائن')
         ordering = ['-reconciliation_date', '-created_at']
 
     def save(self, *args, **kwargs):
@@ -627,7 +660,8 @@ class TreasuryReconciliation(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.treasury.name} - {self.reconciliation_date} - فرق: {self.difference}"
+        return gettext('%(treasury)s - %(date)s - فرق: %(diff)s') % {
+            'treasury': self.treasury.name, 'date': self.reconciliation_date, 'diff': self.difference}
 
 
 # ============================================================
@@ -637,14 +671,12 @@ class TreasuryReconciliation(models.Model):
 class StudentPaymentTransaction(models.Model):
     """ربط مدفوعات الطلاب بالنظام المحاسبي"""
 
-    transaction = models.OneToOneField(Transaction, on_delete=models.CASCADE, related_name='student_payment_link', verbose_name='العملية المالية')
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاريخ الإنشاء')
+    transaction = models.OneToOneField(Transaction, on_delete=models.CASCADE, related_name='student_payment_link', verbose_name=_('العملية المالية'))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('تاريخ الإنشاء'))
 
     class Meta:
-        verbose_name = 'عملية دفع طالب'
-        verbose_name_plural = 'عمليات دفع الطلاب'
-
-
+        verbose_name = _('عملية دفع طالب')
+        verbose_name_plural = _('عمليات دفع الطلاب')
 # ============================================================
 # إعدادات الخزينة
 # ============================================================
@@ -652,34 +684,33 @@ class StudentPaymentTransaction(models.Model):
 class TreasurySettings(models.Model):
     """إعدادات نظام الخزينة"""
 
-    currency = models.CharField(max_length=10, default='EGP', verbose_name='العملة')
-    min_payment = models.DecimalField(max_digits=12, decimal_places=2, default=50, verbose_name='أقل مبلغ دفع')
-    max_payment = models.DecimalField(max_digits=12, decimal_places=2, default=5000, verbose_name='أكبر مبلغ دفع')
-    require_approval = models.BooleanField(default=False, verbose_name='يتطلب اعتماد العمليات')
-    enable_notifications = models.BooleanField(default=True, verbose_name='تفعيل التنبيهات')
+    currency = models.CharField(max_length=10, default='EGP', verbose_name=_('العملة'))
+    min_payment = models.DecimalField(max_digits=12, decimal_places=2, default=50, verbose_name=_('أقل مبلغ دفع'))
+    max_payment = models.DecimalField(max_digits=12, decimal_places=2, default=5000, verbose_name=_('أكبر مبلغ دفع'))
+    require_approval = models.BooleanField(default=False, verbose_name=_('يتطلب اعتماد العمليات'))
+    enable_notifications = models.BooleanField(default=True, verbose_name=_('تفعيل التنبيهات'))
     report_language = models.CharField(
         max_length=5,
-        choices=[('ar', 'العربية'), ('en', 'English')],
+        choices=[('ar', _('العربية')), ('en', 'English')],
         default='ar',
-        verbose_name='لغة التقارير'
+        verbose_name=_('لغة التقارير')
     )
-    date_format = models.CharField(max_length=20, default='d/m/Y', verbose_name='تنسيق التاريخ')
+    date_format = models.CharField(max_length=20, default='d/m/Y', verbose_name=_('تنسيق التاريخ'))
 
-    updated_at = models.DateTimeField(auto_now=True, verbose_name='آخر تحديث')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name=_('آخر تحديث'))
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        verbose_name='آخر تعديل بواسطة'
+        verbose_name=_('آخر تعديل بواسطة')
     )
 
     class Meta:
-        verbose_name = 'إعدادات الخزينة'
-        verbose_name_plural = 'إعدادات الخزينة'
-
+        verbose_name = _('إعدادات الخزينة')
+        verbose_name_plural = _('إعدادات الخزينة')
     def __str__(self):
-        return 'إعدادات الخزينة'
+        return gettext('إعدادات الخزينة')
 
     @classmethod
     def get_settings(cls):

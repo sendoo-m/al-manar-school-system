@@ -8,7 +8,8 @@ from django.shortcuts import redirect
 # ===================================
 # الحسابات الموثوقة — استثناء من الحجب
 # ===================================
-TRUSTED_ADMIN_USERNAMES = ['sendoo', 'admin']
+# تُضبط من الإعدادات / .env (TRUSTED_ADMIN_USERNAMES) — انظر core/permissions.py
+from core.permissions import is_trusted_admin as _core_is_trusted_admin
 
 
 def get_payment_user_role(user):
@@ -40,12 +41,7 @@ def get_payment_user_role(user):
 
 def _is_trusted_admin(user):
     """التحقق إن المستخدم من الحسابات الموثوقة"""
-    return (
-        user
-        and user.is_authenticated
-        and user.is_superuser
-        and user.username in TRUSTED_ADMIN_USERNAMES
-    )
+    return _core_is_trusted_admin(user)
 
 
 def payments_basic_access(view_func):

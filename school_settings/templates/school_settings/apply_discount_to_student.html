@@ -742,4 +742,29 @@ function escapeJs(value) {
         .replaceAll('\r', ' ');
 }
 </script>
+
+{% if preselected_student or preselected_discount %}
+<script>
+// تعبئة مسبقة عند الوصول من رابط "تطبيق خصم" لطالب/خصم محدد
+document.addEventListener('DOMContentLoaded', function () {
+    {% if preselected_discount %}
+    const discountSelect = document.getElementById('discountSelect');
+    if (discountSelect) {
+        discountSelect.value = '{{ preselected_discount.pk }}';
+        discountSelect.dispatchEvent(new Event('change'));
+    }
+    {% endif %}
+    {% if preselected_student %}
+    selectStudent(
+        '{{ preselected_student.pk }}',
+        '{{ preselected_student.name|escapejs }}',
+        '{{ preselected_student.grade_level.name|default:""|escapejs }}',
+        '{{ preselected_student.national_number|default:""|escapejs }}',
+        '{{ preselected_student.phone_number|default:""|escapejs }}',
+        '{{ preselected_student.parent_name|default:""|escapejs }}'
+    );
+    {% endif %}
+});
+</script>
+{% endif %}
 {% endblock %}

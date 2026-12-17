@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.utils.translation import gettext, gettext_lazy as _
 
 
 class CustomUserManager(BaseUserManager):
@@ -29,9 +30,9 @@ class CustomUserManager(BaseUserManager):
 
 
 class User(AbstractUser):
-    username = models.CharField(max_length=150, unique=True, verbose_name='اسم المستخدم')
-    date_of_enrollment = models.DateField(null=True, blank=True, verbose_name='تاريخ الالتحاق')
-    national_id = models.CharField(max_length=20, null=True, blank=True, verbose_name='الرقم القومي')
+    username = models.CharField(max_length=150, unique=True, verbose_name=_('اسم المستخدم'))
+    date_of_enrollment = models.DateField(null=True, blank=True, verbose_name=_('تاريخ الالتحاق'))
+    national_id = models.CharField(max_length=20, null=True, blank=True, verbose_name=_('الرقم القومي'))
 
     # تم حذف حقل department والاعتماد على SystemRole فقط
 
@@ -56,7 +57,7 @@ class User(AbstractUser):
                 return self.system_role.get_role_display()
         except Exception:
             pass
-        return "غير محدد"
+        return gettext("غير محدد")
 
     def has_role(self, role):
         """التحقق من أن المستخدم لديه دور محدد"""
@@ -72,8 +73,8 @@ class User(AbstractUser):
         return False
 
     class Meta:
-        verbose_name = 'مستخدم'
-        verbose_name_plural = 'المستخدمون'
+        verbose_name = _('مستخدم')
+        verbose_name_plural = _('المستخدمون')
         permissions = [
             ('can_view_reports', 'Can view all reports'),
             ('can_edit_employee', 'Can edit employee profile'),

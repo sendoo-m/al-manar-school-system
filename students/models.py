@@ -13,6 +13,7 @@ from school_settings.models import (
     EducationLevel,
     GradeLevel,
 )
+from django.utils.translation import gettext, gettext_lazy as _
 
 
 def extract_birth_date_from_national_id(national_id):
@@ -72,18 +73,18 @@ def validate_egyptian_national_id(national_id):
     national_str = str(national_id).strip()
 
     if len(national_str) != 14:
-        return False, "الرقم القومي يجب أن يكون 14 رقماً"
+        return False, _("الرقم القومي يجب أن يكون 14 رقماً")
 
     if not national_str.isdigit():
-        return False, "الرقم القومي يجب أن يحتوي على أرقام فقط"
+        return False, _("الرقم القومي يجب أن يحتوي على أرقام فقط")
 
     century_indicator = int(national_str[0])
     if century_indicator not in [2, 3]:
-        return False, "الرقم القومي غير صحيح (القرن غير صالح)"
+        return False, _("الرقم القومي غير صحيح (القرن غير صالح)")
 
     birth_date = extract_birth_date_from_national_id(national_id)
     if not birth_date:
-        return False, "تاريخ الميلاد في الرقم القومي غير صحيح"
+        return False, _("تاريخ الميلاد في الرقم القومي غير صحيح")
 
     return True, "صحيح"
 
@@ -92,34 +93,34 @@ class Student(models.Model):
     """نموذج الطالب الرئيسي"""
 
     GENDER_CHOICES = (
-        ('', 'اختر الجنس'),
-        ('M', 'ذكر'),
-        ('F', 'أنثى'),
+        ('', _('اختر الجنس')),
+        ('M', _('ذكر')),
+        ('F', _('أنثى')),
     )
 
     STUDENT_TYPE_CHOICES = (
-        ('REGULAR', 'طالب عادي'),
-        ('EXPATRIATE', 'وافد'),
+        ('REGULAR', _('طالب عادي')),
+        ('EXPATRIATE', _('وافد')),
     )
 
     RELIGION_CHOICES = (
-        ('', 'غير محدد'),
-        ('MUSLIM', 'مسلم'),
-        ('CHRISTIAN', 'مسيحي'),
-        ('OTHER', 'أخرى'),
+        ('', _('غير محدد')),
+        ('MUSLIM', _('مسلم')),
+        ('CHRISTIAN', _('مسيحي')),
+        ('OTHER', _('أخرى')),
     )
 
     EDUCATIONAL_GUARDIAN_CHOICES = (
-        ('FATHER', 'الأب'),
-        ('MOTHER', 'الأم'),
-        ('OTHER', 'آخر'),
+        ('FATHER', _('الأب')),
+        ('MOTHER', _('الأم')),
+        ('OTHER', _('آخر')),
     )
 
     ENROLLMENT_STATUS_CHOICES = (
-        ('NEW', 'مستجد'),
-        ('PROMOTED', 'ناجح ومنقول'),
-        ('TRANSFERRED', 'محول'),
-        ('REPEATER', 'باق للإعادة'),
+        ('NEW', _('مستجد')),
+        ('PROMOTED', _('ناجح ومنقول')),
+        ('TRANSFERRED', _('محول')),
+        ('REPEATER', _('باق للإعادة')),
     )
 
     # ===================================
@@ -128,8 +129,8 @@ class Student(models.Model):
 
     name = models.CharField(
         max_length=100,
-        verbose_name="اسم الطالب",
-        help_text="الاسم الرباعي للطالب"
+        verbose_name=_("اسم الطالب"),
+        help_text=_("الاسم الرباعي للطالب")
     )
 
     national_number = models.CharField(
@@ -137,8 +138,8 @@ class Student(models.Model):
         unique=True,
         null=True,
         blank=True,
-        verbose_name="الرقم القومي",
-        help_text="اختياري للوافدين، ويجب أن يكون 14 رقماً عند إدخاله"
+        verbose_name=_("الرقم القومي"),
+        help_text=_("اختياري للوافدين، ويجب أن يكون 14 رقماً عند إدخاله")
     )
 
     passport_number = models.CharField(
@@ -146,8 +147,8 @@ class Student(models.Model):
         unique=True,
         null=True,
         blank=True,
-        verbose_name="رقم جواز السفر",
-        help_text="اختياري، ويستخدم غالباً للطلاب الوافدين"
+        verbose_name=_("رقم جواز السفر"),
+        help_text=_("اختياري، ويستخدم غالباً للطلاب الوافدين")
     )
 
     student_type = models.CharField(
@@ -155,13 +156,13 @@ class Student(models.Model):
         choices=STUDENT_TYPE_CHOICES,
         default='REGULAR',
         blank=True,
-        verbose_name="نوع الطالب"
+        verbose_name=_("نوع الطالب")
     )
 
     nationality = models.CharField(
         max_length=100,
         blank=True,
-        verbose_name="الجنسية"
+        verbose_name=_("الجنسية")
     )
 
     religion = models.CharField(
@@ -169,41 +170,41 @@ class Student(models.Model):
         choices=RELIGION_CHOICES,
         blank=True,
         default='',
-        verbose_name="الديانة"
+        verbose_name=_("الديانة")
     )
 
     age = models.IntegerField(
-        verbose_name="العمر",
+        verbose_name=_("العمر"),
         blank=True,
         null=True,
-        help_text="يتم حسابه تلقائياً من الرقم القومي أو تاريخ الميلاد إن وجد"
+        help_text=_("يتم حسابه تلقائياً من الرقم القومي أو تاريخ الميلاد إن وجد")
     )
 
     gender = models.CharField(
         max_length=1,
         choices=GENDER_CHOICES,
-        verbose_name="الجنس",
+        verbose_name=_("الجنس"),
         blank=True,
-        help_text="يتم استخراجه تلقائياً من الرقم القومي إذا لم يتم تحديده"
+        help_text=_("يتم استخراجه تلقائياً من الرقم القومي إذا لم يتم تحديده")
     )
 
     date_of_birth = models.DateField(
-        verbose_name="تاريخ الميلاد",
+        verbose_name=_("تاريخ الميلاد"),
         blank=True,
         null=True,
-        help_text="يتم استخراجه تلقائياً من الرقم القومي إذا أمكن"
+        help_text=_("يتم استخراجه تلقائياً من الرقم القومي إذا أمكن")
     )
 
     phone_number = models.CharField(
         max_length=20,
         default='',
         blank=True,
-        verbose_name="رقم الهاتف"
+        verbose_name=_("رقم الهاتف")
     )
 
     address = models.TextField(
         blank=True,
-        verbose_name="العنوان"
+        verbose_name=_("العنوان")
     )
 
     # ===================================
@@ -215,8 +216,8 @@ class Student(models.Model):
         on_delete=models.CASCADE,
         null=True,
         blank=True,
-        verbose_name="العام الدراسي",
-        help_text="العام الدراسي للتسجيل"
+        verbose_name=_("العام الدراسي"),
+        help_text=_("العام الدراسي للتسجيل")
     )
 
     grade_level = models.ForeignKey(
@@ -224,8 +225,8 @@ class Student(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        verbose_name="الصف الدراسي",
-        help_text="الصف الدراسي الحالي"
+        verbose_name=_("الصف الدراسي"),
+        help_text=_("الصف الدراسي الحالي")
     )
 
     enrollment_status = models.CharField(
@@ -233,21 +234,21 @@ class Student(models.Model):
         choices=ENROLLMENT_STATUS_CHOICES,
         default='NEW',
         blank=True,
-        verbose_name="حالة القيد"
+        verbose_name=_("حالة القيد")
     )
 
     transferred_from_school = models.CharField(
         max_length=200,
         blank=True,
-        verbose_name="محول من مدرسة",
-        help_text="اسم المدرسة السابقة إذا كان الطالب محولاً إلى المدرسة"
+        verbose_name=_("محول من مدرسة"),
+        help_text=_("اسم المدرسة السابقة إذا كان الطالب محولاً إلى المدرسة")
     )
 
     transferred_to_school = models.CharField(
         max_length=200,
         blank=True,
-        verbose_name="محول إلى مدرسة",
-        help_text="اسم المدرسة الجديدة إذا تم تحويل الطالب خارج المدرسة"
+        verbose_name=_("محول إلى مدرسة"),
+        help_text=_("اسم المدرسة الجديدة إذا تم تحويل الطالب خارج المدرسة")
     )
 
     # ===================================
@@ -256,34 +257,34 @@ class Student(models.Model):
 
     is_integration_student = models.BooleanField(
         default=False,
-        verbose_name="طالب دمج / من ذوي الهمم"
+        verbose_name=_("طالب دمج / من ذوي الهمم")
     )
 
     disability_type = models.CharField(
         max_length=200,
         blank=True,
-        verbose_name="نوع الإعاقة"
+        verbose_name=_("نوع الإعاقة")
     )
 
     exempt_from_arabic = models.BooleanField(
         default=False,
-        verbose_name="إعفاء من اللغة العربية"
+        verbose_name=_("إعفاء من اللغة العربية")
     )
 
     exempt_from_english = models.BooleanField(
         default=False,
-        verbose_name="إعفاء من اللغة الإنجليزية"
+        verbose_name=_("إعفاء من اللغة الإنجليزية")
     )
 
     exempt_from_french = models.BooleanField(
         default=False,
-        verbose_name="إعفاء من اللغة الفرنسية"
+        verbose_name=_("إعفاء من اللغة الفرنسية")
     )
 
     other_subject_exemptions = models.TextField(
         blank=True,
-        verbose_name="إعفاءات أخرى من مواد",
-        help_text="اكتب أي مواد أخرى معفَى منها الطالب"
+        verbose_name=_("إعفاءات أخرى من مواد"),
+        help_text=_("اكتب أي مواد أخرى معفَى منها الطالب")
     )
 
     # ===================================
@@ -294,24 +295,24 @@ class Student(models.Model):
         max_digits=12,
         decimal_places=2,
         default=Decimal('0.00'),
-        verbose_name="إجمالي المدفوعات",
-        help_text="مجموع ما تم دفعه من رسوم"
+        verbose_name=_("إجمالي المدفوعات"),
+        help_text=_("مجموع ما تم دفعه من رسوم")
     )
 
     total_fees = models.DecimalField(
         max_digits=12,
         decimal_places=2,
         default=Decimal('0.00'),
-        verbose_name="إجمالي المصروفات",
-        help_text="مجموع الرسوم المستحقة"
+        verbose_name=_("إجمالي المصروفات"),
+        help_text=_("مجموع الرسوم المستحقة")
     )
 
     total_owed = models.DecimalField(
         max_digits=12,
         decimal_places=2,
         default=Decimal('0.00'),
-        verbose_name="إجمالي المستحقات",
-        help_text="المبلغ المتبقي للسداد"
+        verbose_name=_("إجمالي المستحقات"),
+        help_text=_("المبلغ المتبقي للسداد")
     )
 
     # ===================================
@@ -321,24 +322,24 @@ class Student(models.Model):
     parent_name = models.CharField(
         max_length=100,
         blank=True,
-        verbose_name="اسم ولي الأمر"
+        verbose_name=_("اسم ولي الأمر")
     )
 
     parent_phone = models.CharField(
         max_length=20,
         blank=True,
-        verbose_name="هاتف ولي الأمر"
+        verbose_name=_("هاتف ولي الأمر")
     )
 
     parent_email = models.EmailField(
         blank=True,
-        verbose_name="بريد ولي الأمر"
+        verbose_name=_("بريد ولي الأمر")
     )
 
     father_job = models.CharField(
         max_length=150,
         blank=True,
-        verbose_name="وظيفة الأب"
+        verbose_name=_("وظيفة الأب")
     )
 
     educational_guardian = models.CharField(
@@ -346,37 +347,37 @@ class Student(models.Model):
         choices=EDUCATIONAL_GUARDIAN_CHOICES,
         default='FATHER',
         blank=True,
-        verbose_name="صاحب الولاية التعليمية"
+        verbose_name=_("صاحب الولاية التعليمية")
     )
 
     educational_guardian_name = models.CharField(
         max_length=150,
         blank=True,
-        verbose_name="اسم صاحب الولاية التعليمية",
-        help_text="يستخدم إذا كانت الولاية التعليمية لشخص آخر غير الأب أو الأم"
+        verbose_name=_("اسم صاحب الولاية التعليمية"),
+        help_text=_("يستخدم إذا كانت الولاية التعليمية لشخص آخر غير الأب أو الأم")
     )
 
     educational_guardian_phone = models.CharField(
         max_length=20,
         blank=True,
-        verbose_name="هاتف صاحب الولاية التعليمية"
+        verbose_name=_("هاتف صاحب الولاية التعليمية")
     )
 
     is_staff_child = models.BooleanField(
         default=False,
-        verbose_name="من أبناء العاملين"
+        verbose_name=_("من أبناء العاملين")
     )
 
     staff_parent_name = models.CharField(
         max_length=150,
         blank=True,
-        verbose_name="اسم الموظف من العاملين"
+        verbose_name=_("اسم الموظف من العاملين")
     )
 
     staff_parent_job = models.CharField(
         max_length=150,
         blank=True,
-        verbose_name="وظيفة الموظف داخل المدرسة"
+        verbose_name=_("وظيفة الموظف داخل المدرسة")
     )
 
     # ===================================
@@ -385,18 +386,18 @@ class Student(models.Model):
 
     created_at = models.DateTimeField(
         default=timezone.now,
-        verbose_name="تاريخ التسجيل"
+        verbose_name=_("تاريخ التسجيل")
     )
 
     updated_at = models.DateTimeField(
         auto_now=True,
-        verbose_name="تاريخ آخر تحديث"
+        verbose_name=_("تاريخ آخر تحديث")
     )
 
     is_active = models.BooleanField(
         default=True,
-        verbose_name="نشط",
-        help_text="هل الطالب نشط في النظام؟"
+        verbose_name=_("نشط"),
+        help_text=_("هل الطالب نشط في النظام؟")
     )
 
     class Meta:
@@ -413,8 +414,8 @@ class Student(models.Model):
             models.Index(fields=['created_at']),
             models.Index(fields=['is_active']),
         ]
-        verbose_name = "طالب"
-        verbose_name_plural = "الطلاب"
+        verbose_name = _("طالب")
+        verbose_name_plural = _("الطلاب")
         ordering = ['name']
 
     def __str__(self):
@@ -562,94 +563,94 @@ class UserProfile(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        verbose_name="المستخدم"
+        verbose_name=_("المستخدم")
     )
 
     address = models.CharField(
         max_length=200,
         blank=True,
-        verbose_name="العنوان"
+        verbose_name=_("العنوان")
     )
 
     phone_number = models.CharField(
         max_length=20,
         blank=True,
-        verbose_name="رقم الهاتف"
+        verbose_name=_("رقم الهاتف")
     )
 
     created_at = models.DateTimeField(
         default=timezone.now,
-        verbose_name="تاريخ الإنشاء"
+        verbose_name=_("تاريخ الإنشاء")
     )
 
     class Meta:
-        verbose_name = "ملف المستخدم"
-        verbose_name_plural = "ملفات المستخدمين"
+        verbose_name = _("ملف المستخدم")
+        verbose_name_plural = _("ملفات المستخدمين")
 
     def __str__(self):
-        return f"ملف {self.user.get_full_name() or self.user.username}"
+        return gettext("ملف %(name)s") % {"name": self.user.get_full_name() or self.user.username}
 
 
 class ArchiveStudent(models.Model):
     """أرشيف الطلاب المحذوفين"""
 
     GENDER_CHOICES = (
-        ('', 'غير محدد'),
-        ('M', 'ذكر'),
-        ('F', 'أنثى'),
+        ('', _('غير محدد')),
+        ('M', _('ذكر')),
+        ('F', _('أنثى')),
     )
 
-    archive_name = models.CharField(max_length=100, verbose_name="اسم الطالب")
-    archive_national_number = models.CharField(max_length=14, blank=True, default='', verbose_name="الرقم القومي")
-    archive_passport_number = models.CharField(max_length=50, blank=True, default='', verbose_name="رقم جواز السفر")
-    archive_student_type = models.CharField(max_length=50, blank=True, default='طالب عادي', verbose_name="نوع الطالب")
-    archive_nationality = models.CharField(max_length=100, blank=True, default='', verbose_name="الجنسية")
-    archive_religion = models.CharField(max_length=50, blank=True, default='', verbose_name="الديانة")
-    archive_age = models.IntegerField(default=0, verbose_name="العمر")
-    archive_gender = models.CharField(max_length=1, choices=GENDER_CHOICES, default='', verbose_name="الجنس")
-    archive_date_of_birth = models.DateField(null=True, blank=True, verbose_name="تاريخ الميلاد")
+    archive_name = models.CharField(max_length=100, verbose_name=_("اسم الطالب"))
+    archive_national_number = models.CharField(max_length=14, blank=True, default='', verbose_name=_("الرقم القومي"))
+    archive_passport_number = models.CharField(max_length=50, blank=True, default='', verbose_name=_("رقم جواز السفر"))
+    archive_student_type = models.CharField(max_length=50, blank=True, default='طالب عادي', verbose_name=_("نوع الطالب"))
+    archive_nationality = models.CharField(max_length=100, blank=True, default='', verbose_name=_("الجنسية"))
+    archive_religion = models.CharField(max_length=50, blank=True, default='', verbose_name=_("الديانة"))
+    archive_age = models.IntegerField(default=0, verbose_name=_("العمر"))
+    archive_gender = models.CharField(max_length=1, choices=GENDER_CHOICES, default='', verbose_name=_("الجنس"))
+    archive_date_of_birth = models.DateField(null=True, blank=True, verbose_name=_("تاريخ الميلاد"))
 
-    archive_academic_year = models.CharField(max_length=100, default="غير محدد", verbose_name="العام الدراسي")
-    archive_grade_level = models.CharField(max_length=100, default="غير محدد", verbose_name="الصف الدراسي")
-    archive_education_level = models.CharField(max_length=100, default="غير محدد", verbose_name="المرحلة التعليمية")
-    archive_enrollment_status = models.CharField(max_length=100, blank=True, default='', verbose_name="حالة القيد")
-    archive_transferred_from_school = models.CharField(max_length=200, blank=True, default='', verbose_name="محول من مدرسة")
-    archive_transferred_to_school = models.CharField(max_length=200, blank=True, default='', verbose_name="محول إلى مدرسة")
+    archive_academic_year = models.CharField(max_length=100, default="غير محدد", verbose_name=_("العام الدراسي"))
+    archive_grade_level = models.CharField(max_length=100, default="غير محدد", verbose_name=_("الصف الدراسي"))
+    archive_education_level = models.CharField(max_length=100, default="غير محدد", verbose_name=_("المرحلة التعليمية"))
+    archive_enrollment_status = models.CharField(max_length=100, blank=True, default='', verbose_name=_("حالة القيد"))
+    archive_transferred_from_school = models.CharField(max_length=200, blank=True, default='', verbose_name=_("محول من مدرسة"))
+    archive_transferred_to_school = models.CharField(max_length=200, blank=True, default='', verbose_name=_("محول إلى مدرسة"))
 
-    archive_is_integration_student = models.BooleanField(default=False, verbose_name="طالب دمج / من ذوي الهمم")
-    archive_disability_type = models.CharField(max_length=200, blank=True, default='', verbose_name="نوع الإعاقة")
-    archive_subject_exemptions = models.TextField(blank=True, default='', verbose_name="إعفاءات المواد")
+    archive_is_integration_student = models.BooleanField(default=False, verbose_name=_("طالب دمج / من ذوي الهمم"))
+    archive_disability_type = models.CharField(max_length=200, blank=True, default='', verbose_name=_("نوع الإعاقة"))
+    archive_subject_exemptions = models.TextField(blank=True, default='', verbose_name=_("إعفاءات المواد"))
 
-    archive_total_payments = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'), verbose_name="إجمالي المدفوعات")
-    archive_total_fees = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'), verbose_name="إجمالي المصروفات")
-    archive_total_owed = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'), verbose_name="إجمالي المستحقات")
+    archive_total_payments = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'), verbose_name=_("إجمالي المدفوعات"))
+    archive_total_fees = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'), verbose_name=_("إجمالي المصروفات"))
+    archive_total_owed = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'), verbose_name=_("إجمالي المستحقات"))
 
-    archive_parent_name = models.CharField(max_length=100, blank=True, default='', verbose_name="اسم ولي الأمر")
-    archive_parent_phone = models.CharField(max_length=20, blank=True, default='', verbose_name="هاتف ولي الأمر")
-    archive_father_job = models.CharField(max_length=150, blank=True, default='', verbose_name="وظيفة الأب")
-    archive_educational_guardian = models.CharField(max_length=100, blank=True, default='', verbose_name="صاحب الولاية التعليمية")
-    archive_educational_guardian_name = models.CharField(max_length=150, blank=True, default='', verbose_name="اسم صاحب الولاية التعليمية")
-    archive_is_staff_child = models.BooleanField(default=False, verbose_name="من أبناء العاملين")
-    archive_staff_parent_name = models.CharField(max_length=150, blank=True, default='', verbose_name="اسم الموظف")
-    archive_staff_parent_job = models.CharField(max_length=150, blank=True, default='', verbose_name="وظيفة الموظف")
+    archive_parent_name = models.CharField(max_length=100, blank=True, default='', verbose_name=_("اسم ولي الأمر"))
+    archive_parent_phone = models.CharField(max_length=20, blank=True, default='', verbose_name=_("هاتف ولي الأمر"))
+    archive_father_job = models.CharField(max_length=150, blank=True, default='', verbose_name=_("وظيفة الأب"))
+    archive_educational_guardian = models.CharField(max_length=100, blank=True, default='', verbose_name=_("صاحب الولاية التعليمية"))
+    archive_educational_guardian_name = models.CharField(max_length=150, blank=True, default='', verbose_name=_("اسم صاحب الولاية التعليمية"))
+    archive_is_staff_child = models.BooleanField(default=False, verbose_name=_("من أبناء العاملين"))
+    archive_staff_parent_name = models.CharField(max_length=150, blank=True, default='', verbose_name=_("اسم الموظف"))
+    archive_staff_parent_job = models.CharField(max_length=150, blank=True, default='', verbose_name=_("وظيفة الموظف"))
 
-    archived_date = models.DateTimeField(default=timezone.now, verbose_name="تاريخ الأرشفة")
-    archived_reason = models.CharField(max_length=200, default="غير محدد", verbose_name="سبب الأرشفة")
+    archived_date = models.DateTimeField(default=timezone.now, verbose_name=_("تاريخ الأرشفة"))
+    archived_reason = models.CharField(max_length=200, default="غير محدد", verbose_name=_("سبب الأرشفة"))
     archived_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        verbose_name="تم الأرشفة بواسطة"
+        verbose_name=_("تم الأرشفة بواسطة")
     )
 
     class Meta:
-        verbose_name = "طالب مؤرشف"
-        verbose_name_plural = "الطلاب المؤرشفون"
+        verbose_name = _("طالب مؤرشف")
+        verbose_name_plural = _("الطلاب المؤرشفون")
         ordering = ['-archived_date']
 
     def __str__(self):
-        return f"{self.archive_name} - مؤرشف في {self.archived_date.date()}"
+        return gettext("%(name)s - مؤرشف في %(date)s") % {"name": self.archive_name, "date": self.archived_date.date()}
 
 
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)
@@ -755,18 +756,18 @@ def update_student_data(sender, instance, created, **kwargs):
 #     national_str = str(national_id).strip()
     
 #     if len(national_str) != 14:
-#         return False, "الرقم القومي يجب أن يكون 14 رقماً"
+#         return False, _("الرقم القومي يجب أن يكون 14 رقماً")
     
 #     if not national_str.isdigit():
-#         return False, "الرقم القومي يجب أن يحتوي على أرقام فقط"
+#         return False, _("الرقم القومي يجب أن يحتوي على أرقام فقط")
     
 #     century_indicator = int(national_str[0])
 #     if century_indicator not in [2, 3]:
-#         return False, "الرقم القومي غير صحيح (القرن غير صالح)"
+#         return False, _("الرقم القومي غير صحيح (القرن غير صالح)")
     
 #     birth_date = extract_birth_date_from_national_id(national_id)
 #     if not birth_date:
-#         return False, "تاريخ الميلاد في الرقم القومي غير صحيح"
+#         return False, _("تاريخ الميلاد في الرقم القومي غير صحيح")
     
 #     return True, "صحيح"
 
@@ -939,8 +940,8 @@ def update_student_data(sender, instance, created, **kwargs):
 #             models.Index(fields=['created_at']),
 #             models.Index(fields=['is_active']),
 #         ]
-#         verbose_name = "طالب"
-#         verbose_name_plural = "الطلاب"
+#         verbose_name = _("طالب")
+#         verbose_name_plural = _("الطلاب")
 #         ordering = ['name']
 
 #     def __str__(self):
@@ -1071,11 +1072,11 @@ def update_student_data(sender, instance, created, **kwargs):
 #     )
 
 #     class Meta:
-#         verbose_name = "ملف المستخدم"
-#         verbose_name_plural = "ملفات المستخدمين"
+#         verbose_name = _("ملف المستخدم")
+#         verbose_name_plural = _("ملفات المستخدمين")
 
 #     def __str__(self):
-#         return f"ملف {self.user.get_full_name() or self.user.username}"
+#         return gettext("ملف %(name)s") % {"name": self.user.get_full_name() or self.user.username}
 
 
 # class ArchiveStudent(models.Model):
@@ -1181,12 +1182,12 @@ def update_student_data(sender, instance, created, **kwargs):
 #     )
 
 #     class Meta:
-#         verbose_name = "طالب مؤرشف"
-#         verbose_name_plural = "الطلاب المؤرشفون"
+#         verbose_name = _("طالب مؤرشف")
+#         verbose_name_plural = _("الطلاب المؤرشفون")
 #         ordering = ['-archived_date']
 
 #     def __str__(self):
-#         return f"{self.archive_name} - مؤرشف في {self.archived_date.date()}"
+#         return gettext("%(name)s - مؤرشف في %(date)s") % {"name": self.archive_name, "date": self.archived_date.date()}
 
 # # ===================================
 # # 📡 الإشارات (Signals)

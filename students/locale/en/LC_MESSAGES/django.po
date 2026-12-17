@@ -1,0 +1,282 @@
+#
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "الرقم القومي يجب أن يكون 14 رقماً"
+msgstr "The national ID must be 14 digits."
+
+msgid "الرقم القومي يجب أن يحتوي على أرقام فقط"
+msgstr "The national ID must contain digits only."
+
+msgid "الرقم القومي غير صحيح (القرن غير صالح)"
+msgstr "Invalid national ID (unknown century digit)."
+
+msgid "تاريخ الميلاد في الرقم القومي غير صحيح"
+msgstr "The birth date encoded in the national ID is invalid."
+
+msgid "اختر الجنس"
+msgstr "Select gender"
+
+msgid "ذكر"
+msgstr "Male"
+
+msgid "أنثى"
+msgstr "Female"
+
+msgid "طالب عادي"
+msgstr "Regular"
+
+msgid "وافد"
+msgstr "Expatriate"
+
+msgid "غير محدد"
+msgstr "Not specified"
+
+msgid "مسلم"
+msgstr "Muslim"
+
+msgid "مسيحي"
+msgstr "Christian"
+
+msgid "أخرى"
+msgstr "Other"
+
+msgid "الأب"
+msgstr "Father"
+
+msgid "الأم"
+msgstr "Mother"
+
+msgid "آخر"
+msgstr "Other"
+
+msgid "مستجد"
+msgstr "New"
+
+msgid "ناجح ومنقول"
+msgstr "Promoted"
+
+msgid "محول"
+msgstr "Transferred"
+
+msgid "باق للإعادة"
+msgstr "Repeating"
+
+msgid "اسم الطالب"
+msgstr "student name"
+
+msgid "الاسم الرباعي للطالب"
+msgstr "The student's full four-part name."
+
+msgid "الرقم القومي"
+msgstr "national ID"
+
+msgid "اختياري للوافدين، ويجب أن يكون 14 رقماً عند إدخاله"
+msgstr "Optional for expatriates; must be 14 digits when entered."
+
+msgid "رقم جواز السفر"
+msgstr "passport number"
+
+msgid "اختياري، ويستخدم غالباً للطلاب الوافدين"
+msgstr "Optional; mostly used for expatriate students."
+
+msgid "نوع الطالب"
+msgstr "student type"
+
+msgid "الجنسية"
+msgstr "nationality"
+
+msgid "الديانة"
+msgstr "religion"
+
+msgid "العمر"
+msgstr "age"
+
+msgid "يتم حسابه تلقائياً من الرقم القومي أو تاريخ الميلاد إن وجد"
+msgstr "Calculated automatically from the national ID or the birth date."
+
+msgid "الجنس"
+msgstr "gender"
+
+msgid "يتم استخراجه تلقائياً من الرقم القومي إذا لم يتم تحديده"
+msgstr "Taken from the national ID when left empty."
+
+msgid "تاريخ الميلاد"
+msgstr "date of birth"
+
+msgid "يتم استخراجه تلقائياً من الرقم القومي إذا أمكن"
+msgstr "Taken from the national ID when possible."
+
+msgid "رقم الهاتف"
+msgstr "phone number"
+
+msgid "العنوان"
+msgstr "address"
+
+msgid "العام الدراسي"
+msgstr "academic year"
+
+msgid "العام الدراسي للتسجيل"
+msgstr "Academic year of enrollment."
+
+msgid "الصف الدراسي"
+msgstr "grade"
+
+msgid "الصف الدراسي الحالي"
+msgstr "The student's current grade."
+
+msgid "حالة القيد"
+msgstr "enrollment status"
+
+msgid "محول من مدرسة"
+msgstr "transferred from school"
+
+msgid "اسم المدرسة السابقة إذا كان الطالب محولاً إلى المدرسة"
+msgstr "Previous school, if the student transferred in."
+
+msgid "محول إلى مدرسة"
+msgstr "transferred to school"
+
+msgid "اسم المدرسة الجديدة إذا تم تحويل الطالب خارج المدرسة"
+msgstr "New school, if the student transferred out."
+
+msgid "طالب دمج / من ذوي الهمم"
+msgstr "integration / special-needs student"
+
+msgid "نوع الإعاقة"
+msgstr "disability type"
+
+msgid "إعفاء من اللغة العربية"
+msgstr "exempt from Arabic"
+
+msgid "إعفاء من اللغة الإنجليزية"
+msgstr "exempt from English"
+
+msgid "إعفاء من اللغة الفرنسية"
+msgstr "exempt from French"
+
+msgid "إعفاءات أخرى من مواد"
+msgstr "other subject exemptions"
+
+msgid "اكتب أي مواد أخرى معفَى منها الطالب"
+msgstr "List any other subjects the student is exempt from."
+
+msgid "إجمالي المدفوعات"
+msgstr "total paid"
+
+msgid "مجموع ما تم دفعه من رسوم"
+msgstr "Sum of all fees paid."
+
+msgid "إجمالي المصروفات"
+msgstr "total fees"
+
+msgid "مجموع الرسوم المستحقة"
+msgstr "Sum of all fees due."
+
+msgid "إجمالي المستحقات"
+msgstr "amount owed"
+
+msgid "المبلغ المتبقي للسداد"
+msgstr "Remaining balance to be paid."
+
+msgid "اسم ولي الأمر"
+msgstr "parent name"
+
+msgid "هاتف ولي الأمر"
+msgstr "parent phone"
+
+msgid "بريد ولي الأمر"
+msgstr "parent email"
+
+msgid "وظيفة الأب"
+msgstr "father's occupation"
+
+msgid "صاحب الولاية التعليمية"
+msgstr "educational guardian"
+
+msgid "اسم صاحب الولاية التعليمية"
+msgstr "educational guardian name"
+
+msgid "يستخدم إذا كانت الولاية التعليمية لشخص آخر غير الأب أو الأم"
+msgstr ""
+"Used when the educational guardian is someone other than the father or "
+"mother."
+
+msgid "هاتف صاحب الولاية التعليمية"
+msgstr "educational guardian phone"
+
+msgid "من أبناء العاملين"
+msgstr "staff child"
+
+msgid "اسم الموظف من العاملين"
+msgstr "Name of the staff member (parent)."
+
+msgid "وظيفة الموظف داخل المدرسة"
+msgstr "The staff member's job at the school."
+
+msgid "تاريخ التسجيل"
+msgstr "registered on"
+
+msgid "تاريخ آخر تحديث"
+msgstr "last updated"
+
+msgid "نشط"
+msgstr "active"
+
+msgid "هل الطالب نشط في النظام؟"
+msgstr "Uncheck to hide the student without deleting it."
+
+msgid "طالب"
+msgstr "student"
+
+msgid "الطلاب"
+msgstr "students"
+
+msgid "المستخدم"
+msgstr "user"
+
+msgid "تاريخ الإنشاء"
+msgstr "created on"
+
+msgid "ملف المستخدم"
+msgstr "user profile"
+
+msgid "ملفات المستخدمين"
+msgstr "user profiles"
+
+msgid "ملف %(name)s"
+msgstr "Profile of %(name)s"
+
+msgid "المرحلة التعليمية"
+msgstr "education level"
+
+msgid "إعفاءات المواد"
+msgstr "subject exemptions"
+
+msgid "اسم الموظف"
+msgstr "staff member name"
+
+msgid "وظيفة الموظف"
+msgstr "staff member job"
+
+msgid "تاريخ الأرشفة"
+msgstr "archived on"
+
+msgid "سبب الأرشفة"
+msgstr "archive reason"
+
+msgid "تم الأرشفة بواسطة"
+msgstr "archived by"
+
+msgid "طالب مؤرشف"
+msgstr "archived student"
+
+msgid "الطلاب المؤرشفون"
+msgstr "archived students"
+
+msgid "%(name)s - مؤرشف في %(date)s"
+msgstr "%(name)s – archived on %(date)s"

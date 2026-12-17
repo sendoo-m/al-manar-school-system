@@ -7,42 +7,43 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Sum
 from django.utils import timezone
+from django.utils.translation import gettext, gettext_lazy as _
 
 
 class Tuition(models.Model):
     """نموذج المدفوعات الرئيسي"""
 
     PAYMENT_STATUS_CHOICES = (
-        ('PENDING', 'معلق'),
-        ('PAID', 'مدفوع'),
-        ('PARTIALLY_PAID', 'مدفوع جزئياً'),
-        ('OVERDUE', 'متأخر'),
-        ('CANCELLED', 'ملغي'),
+        ('PENDING', _('معلق')),
+        ('PAID', _('مدفوع')),
+        ('PARTIALLY_PAID', _('مدفوع جزئياً')),
+        ('OVERDUE', _('متأخر')),
+        ('CANCELLED', _('ملغي')),
     )
 
     PAYMENT_METHOD_CHOICES = (
-        ('cash', 'نقدي'),
-        ('transfer', 'تحويل بنكي'),
-        ('card', 'بطاقة ائتمان'),
-        ('check', 'شيك'),
+        ('cash', _('نقدي')),
+        ('transfer', _('تحويل بنكي')),
+        ('card', _('بطاقة ائتمان')),
+        ('check', _('شيك')),
     )
 
     FEE_TYPE_CHOICES = (
-        ('TUITION', 'مصروفات دراسية'),
-        ('BOOKS', 'مصروفات كتب'),
-        ('UNIFORMS', 'مصروفات ملابس'),
-        ('TRANSPORT', 'مصروفات نقل'),
-        ('MEALS', 'مصروفات وجبات'),
-        ('ACTIVITIES', 'مصروفات أنشطة'),
-        ('REGISTRATION', 'رسوم تسجيل'),
-        ('OTHER', 'مصروفات أخرى'),
+        ('TUITION', _('مصروفات دراسية')),
+        ('BOOKS', _('مصروفات كتب')),
+        ('UNIFORMS', _('مصروفات ملابس')),
+        ('TRANSPORT', _('مصروفات نقل')),
+        ('MEALS', _('مصروفات وجبات')),
+        ('ACTIVITIES', _('مصروفات أنشطة')),
+        ('REGISTRATION', _('رسوم تسجيل')),
+        ('OTHER', _('مصروفات أخرى')),
     )
 
     student = models.ForeignKey(
         'students.Student',
         on_delete=models.CASCADE,
         related_name='tuition_payments',
-        verbose_name='الطالب',
+        verbose_name=_('الطالب'),
     )
 
     academic_year = models.ForeignKey(
@@ -51,31 +52,31 @@ class Tuition(models.Model):
         null=True,
         blank=True,
         related_name='tuition_payments',
-        verbose_name='العام الدراسي',
+        verbose_name=_('العام الدراسي'),
     )
 
     fee_type = models.CharField(
         max_length=20,
         choices=FEE_TYPE_CHOICES,
         default='TUITION',
-        verbose_name='نوع المصروفات',
+        verbose_name=_('نوع المصروفات'),
     )
 
     fee_name = models.CharField(
         max_length=100,
         blank=True,
-        verbose_name='اسم المصروفات',
+        verbose_name=_('اسم المصروفات'),
     )
 
     installment_number = models.PositiveIntegerField(
-        verbose_name='رقم القسط',
+        verbose_name=_('رقم القسط'),
     )
 
     amount_tuition = models.DecimalField(
         max_digits=10,
         decimal_places=2,
         validators=[MinValueValidator(Decimal('0.01'))],
-        verbose_name='مبلغ القسط المطلوب',
+        verbose_name=_('مبلغ القسط المطلوب'),
     )
 
     amount_paid = models.DecimalField(
@@ -83,7 +84,7 @@ class Tuition(models.Model):
         decimal_places=2,
         default=Decimal('0.00'),
         validators=[MinValueValidator(Decimal('0.00'))],
-        verbose_name='المبلغ المدفوع',
+        verbose_name=_('المبلغ المدفوع'),
     )
 
     applied_discount = models.ForeignKey(
@@ -92,7 +93,7 @@ class Tuition(models.Model):
         null=True,
         blank=True,
         related_name='tuition_payments',
-        verbose_name='الخصم المطبق',
+        verbose_name=_('الخصم المطبق'),
     )
 
     discount_amount = models.DecimalField(
@@ -100,66 +101,66 @@ class Tuition(models.Model):
         decimal_places=2,
         default=Decimal('0.00'),
         validators=[MinValueValidator(Decimal('0.00'))],
-        verbose_name='مبلغ الخصم',
+        verbose_name=_('مبلغ الخصم'),
     )
 
     payment_method = models.CharField(
         max_length=20,
         choices=PAYMENT_METHOD_CHOICES,
         default='cash',
-        verbose_name='طريقة الدفع',
+        verbose_name=_('طريقة الدفع'),
     )
 
     payment_status = models.CharField(
         max_length=20,
         choices=PAYMENT_STATUS_CHOICES,
         default='PENDING',
-        verbose_name='حالة الدفع',
+        verbose_name=_('حالة الدفع'),
     )
 
     payment_date = models.DateTimeField(
         null=True,
         blank=True,
-        verbose_name='تاريخ الدفع',
+        verbose_name=_('تاريخ الدفع'),
     )
 
     due_date = models.DateField(
         null=True,
         blank=True,
-        verbose_name='تاريخ الاستحقاق',
+        verbose_name=_('تاريخ الاستحقاق'),
     )
 
     receipt_number = models.CharField(
         max_length=50,
         blank=True,
         db_index=True,
-        verbose_name='رقم الإيصال',
+        verbose_name=_('رقم الإيصال'),
     )
 
     notes = models.TextField(
         blank=True,
-        verbose_name='ملاحظات',
+        verbose_name=_('ملاحظات'),
     )
 
     payment_user = models.CharField(
         max_length=100,
         blank=True,
-        verbose_name='المحاسب',
+        verbose_name=_('المحاسب'),
     )
 
     created_date = models.DateTimeField(
         auto_now_add=True,
-        verbose_name='تاريخ الإنشاء',
+        verbose_name=_('تاريخ الإنشاء'),
     )
 
     updated_date = models.DateTimeField(
         auto_now=True,
-        verbose_name='تاريخ التحديث',
+        verbose_name=_('تاريخ التحديث'),
     )
 
     class Meta:
-        verbose_name = 'قسط مدرسي'
-        verbose_name_plural = 'أقساط مدرسية'
+        verbose_name = _('قسط مدرسي')
+        verbose_name_plural = _('أقساط مدرسية')
         ordering = ['-payment_date', '-created_date']
         constraints = [
             models.UniqueConstraint(
@@ -175,8 +176,9 @@ class Tuition(models.Model):
         ]
 
     def __str__(self):
-        student_name = self.student.name if self.student else 'طالب غير محدد'
-        return f'{student_name} - {self.get_fee_type_display()} - قسط #{self.installment_number}'
+        student_name = self.student.name if self.student else gettext('طالب غير محدد')
+        return gettext('%(student)s - %(fee)s - قسط #%(number)s') % {
+            'student': student_name, 'fee': self.get_fee_type_display(), 'number': self.installment_number}
 
     @property
     def remaining_amount(self):
@@ -310,40 +312,40 @@ class PaymentRecord(models.Model):
         Tuition,
         on_delete=models.CASCADE,
         related_name='payment_records',
-        verbose_name='القسط',
+        verbose_name=_('القسط'),
     )
 
     amount_paid = models.DecimalField(
         max_digits=10,
         decimal_places=2,
         validators=[MinValueValidator(Decimal('0.01'))],
-        verbose_name='المبلغ المدفوع',
+        verbose_name=_('المبلغ المدفوع'),
     )
 
     payment_method = models.CharField(
         max_length=20,
         choices=Tuition.PAYMENT_METHOD_CHOICES,
-        verbose_name='طريقة الدفع',
+        verbose_name=_('طريقة الدفع'),
     )
 
     payment_date = models.DateTimeField(
         auto_now_add=True,
-        verbose_name='تاريخ الدفع',
+        verbose_name=_('تاريخ الدفع'),
     )
 
     payment_user = models.CharField(
         max_length=100,
-        verbose_name='المحاسب',
+        verbose_name=_('المحاسب'),
     )
 
     notes = models.TextField(
         blank=True,
-        verbose_name='ملاحظات',
+        verbose_name=_('ملاحظات'),
     )
 
     class Meta:
-        verbose_name = 'سجل دفع'
-        verbose_name_plural = 'سجلات الدفع'
+        verbose_name = _('سجل دفع')
+        verbose_name_plural = _('سجلات الدفع')
         ordering = ['-payment_date']
         indexes = [
             models.Index(fields=['payment_date']),
@@ -351,7 +353,7 @@ class PaymentRecord(models.Model):
         ]
 
     def __str__(self):
-        return f'{self.tuition} - {self.amount_paid} ج.م'
+        return gettext('%(tuition)s - %(amount)s ج.م') % {'tuition': self.tuition, 'amount': self.amount_paid}
 
 
 class Discount(models.Model):
@@ -363,7 +365,7 @@ class Discount(models.Model):
         null=True,
         blank=True,
         related_name='payment_discounts',
-        verbose_name='الطالب',
+        verbose_name=_('الطالب'),
     )
 
     discount_amount = models.DecimalField(
@@ -371,7 +373,7 @@ class Discount(models.Model):
         decimal_places=2,
         default=Decimal('0.00'),
         validators=[MinValueValidator(Decimal('0.00'))],
-        verbose_name='مبلغ الخصم',
+        verbose_name=_('مبلغ الخصم'),
     )
 
     discount_percentage = models.DecimalField(
@@ -381,13 +383,13 @@ class Discount(models.Model):
         blank=True,
         default=Decimal('0.00'),
         validators=[MinValueValidator(Decimal('0.00'))],
-        verbose_name='نسبة الخصم',
+        verbose_name=_('نسبة الخصم'),
     )
 
     reason = models.TextField(
         default='خصم عام',
         blank=True,
-        verbose_name='سبب الخصم',
+        verbose_name=_('سبب الخصم'),
     )
 
     academic_year = models.ForeignKey(
@@ -396,22 +398,22 @@ class Discount(models.Model):
         null=True,
         blank=True,
         related_name='payment_discounts',
-        verbose_name='العام الدراسي',
+        verbose_name=_('العام الدراسي'),
     )
 
     is_active = models.BooleanField(
         default=True,
-        verbose_name='نشط',
+        verbose_name=_('نشط'),
     )
 
     created_date = models.DateTimeField(
         auto_now_add=True,
-        verbose_name='تاريخ الإنشاء',
+        verbose_name=_('تاريخ الإنشاء'),
     )
 
     class Meta:
-        verbose_name = 'خصم'
-        verbose_name_plural = 'خصومات'
+        verbose_name = _('خصم')
+        verbose_name_plural = _('خصومات')
         ordering = ['-created_date']
         indexes = [
             models.Index(fields=['student', 'academic_year']),
@@ -419,8 +421,8 @@ class Discount(models.Model):
         ]
 
     def __str__(self):
-        student_name = self.student.name if self.student else 'غير محدد'
-        return f'{student_name} - خصم {self.discount_amount} ج.م'
+        student_name = self.student.name if self.student else gettext('غير محدد')
+        return gettext('%(student)s - خصم %(amount)s ج.م') % {'student': student_name, 'amount': self.discount_amount}
 
     def calculate_discount(self, base_amount):
         base_amount = Decimal(str(base_amount or 0))
@@ -441,85 +443,84 @@ class PaymentSettings(models.Model):
 
     school_name_ar = models.CharField(
         max_length=200,
-        default='مدرسة المنار الخاصة للغات',
-        verbose_name='اسم المدرسة بالعربية'
+        default='اسم المدرسة',
+        verbose_name=_('اسم المدرسة بالعربية')
     )
 
     school_name_en = models.CharField(
         max_length=200,
-        default='Al-Manar Private Language School',
-        verbose_name='اسم المدرسة بالإنجليزية'
+        default='School Name',
+        verbose_name=_('اسم المدرسة بالإنجليزية')
     )
 
     receipt_prefix = models.CharField(
         max_length=20,
         default='REC',
-        verbose_name='بادئة رقم الإيصال'
+        verbose_name=_('بادئة رقم الإيصال')
     )
 
     receipt_footer_text = models.TextField(
         default='هذا إيصال رسمي صادر من نظام إدارة المدفوعات. يرجى الاحتفاظ به كمرجع.',
         blank=True,
-        verbose_name='نص أسفل الإيصال'
+        verbose_name=_('نص أسفل الإيصال')
     )
 
     default_payment_method = models.CharField(
         max_length=20,
         choices=Tuition.PAYMENT_METHOD_CHOICES,
         default='cash',
-        verbose_name='طريقة الدفع الافتراضية'
+        verbose_name=_('طريقة الدفع الافتراضية')
     )
 
     daily_collection_target = models.DecimalField(
         max_digits=12,
         decimal_places=2,
         default=10000,
-        verbose_name='هدف التحصيل اليومي'
+        verbose_name=_('هدف التحصيل اليومي')
     )
 
     monthly_collection_target = models.DecimalField(
         max_digits=12,
         decimal_places=2,
         default=300000,
-        verbose_name='هدف التحصيل الشهري'
+        verbose_name=_('هدف التحصيل الشهري')
     )
 
     allow_overpayment = models.BooleanField(
         default=False,
-        verbose_name='السماح بدفع مبلغ أكبر من المطلوب'
+        verbose_name=_('السماح بدفع مبلغ أكبر من المطلوب')
     )
 
     auto_generate_receipt_number = models.BooleanField(
         default=True,
-        verbose_name='توليد رقم الإيصال تلقائيًا'
+        verbose_name=_('توليد رقم الإيصال تلقائيًا')
     )
 
     show_school_name_on_receipt = models.BooleanField(
         default=True,
-        verbose_name='إظهار اسم المدرسة في الإيصال'
+        verbose_name=_('إظهار اسم المدرسة في الإيصال')
     )
 
     show_payment_records_on_receipt = models.BooleanField(
         default=True,
-        verbose_name='إظهار سجل الدفعات في الإيصال'
+        verbose_name=_('إظهار سجل الدفعات في الإيصال')
     )
 
     is_active = models.BooleanField(
         default=True,
-        verbose_name='نشط'
+        verbose_name=_('نشط')
     )
 
     updated_at = models.DateTimeField(
         auto_now=True,
-        verbose_name='آخر تحديث'
+        verbose_name=_('آخر تحديث')
     )
 
     class Meta:
-        verbose_name = 'إعدادات المدفوعات'
-        verbose_name_plural = 'إعدادات المدفوعات'
-
+        verbose_name = _('إعدادات المدفوعات')
+        verbose_name_plural = _('إعدادات المدفوعات')
     def __str__(self):
-        return 'إعدادات المدفوعات'
+        return gettext('إعدادات المدفوعات')
 
     @classmethod
     def get_settings(cls):

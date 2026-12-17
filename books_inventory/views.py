@@ -9,6 +9,7 @@ views.py - ملف وظائف العرض لنظام إدارة مخزن الكت�
 
 # استيرادات Django الأساسية
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.views.decorators.cache import never_cache
@@ -38,6 +39,10 @@ from .models import (
 from students.models import Student
 from payments.models import Tuition
 from school_settings.models import GradeLevel, EducationLevel
+
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 # ============================================================================
@@ -235,7 +240,7 @@ def inventory_home(request):
             total_value = books_value + notebooks_value + supplies_value
             
         except Exception as e:
-            print(f"خطأ في حساب القيمة الإجمالية: {e}")
+            logger.exception("خطأ في حساب القيمة الإجمالية")
             total_value = 0
         
         # أحدث العمليات
@@ -299,7 +304,7 @@ def inventory_home(request):
                     'priority': 'متوسطة'
                 })
         except Exception as e:
-            print(f"خطأ في معالجة الكراسات: {e}")
+            logger.exception("خطأ في معالجة الكراسات")
         
         # إحصائيات إضافية للرسوم البيانية
         monthly_stats = {
@@ -330,7 +335,7 @@ def inventory_home(request):
             supplies_percentage = round((supplies_stock['available_stock'] or 0) * 100 / supplies_stock['total_stock'], 1)
         
     except Exception as e:
-        print(f"خطأ في إحصائيات المخزن: {e}")
+        logger.exception("خطأ في إحصائيات المخزن")
         # قيم افتراضية آمنة
         total_books = total_notebooks = total_supplies = 0
         books_stock = notebooks_stock = supplies_stock = {
@@ -521,7 +526,7 @@ def add_subject(request):
             return redirect('books_inventory:subject_detail', pk=subject.pk)
             
         except Exception as e:
-            print(f"خطأ في إضافة المادة: {e}")
+            logger.exception("خطأ في إضافة المادة")
             messages.error(request, f'حدث خطأ في إضافة المادة: {str(e)}')
             return redirect('books_inventory:add_subject')
     
@@ -593,7 +598,7 @@ def edit_subject(request, pk):
             return redirect('books_inventory:subject_detail', pk=subject.pk)
             
         except Exception as e:
-            print(f"خطأ في تحديث المادة: {e}")
+            logger.exception("خطأ في تحديث المادة")
             messages.error(request, f'حدث خطأ في تحديث المادة: {str(e)}')
             return redirect('books_inventory:edit_subject', pk=pk)
     
@@ -638,10 +643,17 @@ def delete_subject(request, pk):
     context = {
         'subject': subject,
         'books_count': books_count,
-        'page_title': f'حذف المادة - {subject.name}'
+        'page_title': f'حذف المادة - {subject.name}',
+        'object_label': 'المادة',
+        'object_name': subject.name,
+        'cancel_url': reverse('books_inventory:subject_detail', args=[pk]),
+        'blocked': (
+            f'لا يمكن حذف المادة لأنها مرتبطة بـ {books_count} كتاب. يرجى حذف الكتب أولاً أو تغيير المادة'
+            if books_count else ''
+        ),
     }
     
-    return render(request, 'books_inventory/delete_subject.html', context)
+    return render(request, 'books_inventory/confirm_delete.html', context)
 
 
 # ============================================================================
@@ -848,7 +860,7 @@ def add_book(request):
             return redirect('books_inventory:book_detail', pk=book.pk)
             
         except Exception as e:
-            print(f"خطأ في إضافة الكتاب: {e}")
+            logger.exception("خطأ في إضافة الكتاب")
             messages.error(request, f'حدث خطأ في إضافة الكتاب: {str(e)}')
             return redirect('books_inventory:add_book')
     
@@ -924,7 +936,7 @@ def edit_book(request, pk):
             return redirect('books_inventory:book_detail', pk=book.pk)
             
         except Exception as e:
-            print(f"خطأ في تحديث الكتاب: {e}")
+            logger.exception("خطأ في تحديث الكتاب")
             messages.error(request, f'حدث خطأ في تحديث الكتاب: {str(e)}')
             return redirect('books_inventory:edit_book', pk=pk)
     
@@ -973,10 +985,19 @@ def delete_book(request, pk):
         'book': book,
         'total_receipts': total_receipts,
         'total_distributions': total_distributions,
-        'page_title': f'حذف الكتاب - {book.title}'
+        'page_title': f'حذف الكتاب - {book.title}',
+        'object_label': 'الكتاب',
+        'object_name': book.title,
+        'cancel_url': reverse('books_inventory:book_detail', args=[pk]),
+        'warnings': [
+            w for w in (
+                f'الكتاب مرتبط بـ {total_receipts} عنصر استلام' if total_receipts else '',
+                f'الكتاب مرتبط بـ {total_distributions} عنصر توزيع على الطلاب' if total_distributions else '',
+            ) if w
+        ],
     }
     
-    return render(request, 'books_inventory/delete_book.html', context)
+    return render(request, 'books_inventory/confirm_delete.html', context)
 
 
 # ============================================================================
@@ -1123,7 +1144,7 @@ def add_notebook(request):
             return redirect('books_inventory:notebook_detail', pk=notebook.pk)
             
         except Exception as e:
-            print(f"خطأ في إضافة الكراسة: {e}")
+            logger.exception("خطأ في إضافة الكراسة")
             messages.error(request, f'حدث خطأ في إضافة الكراسة: {str(e)}')
             return redirect('books_inventory:add_notebook')
     
@@ -1172,7 +1193,7 @@ def edit_notebook(request, pk):
             return redirect('books_inventory:notebook_detail', pk=notebook.pk)
             
         except Exception as e:
-            print(f"خطأ في تحديث الكراسة: {e}")
+            logger.exception("خطأ في تحديث الكراسة")
             messages.error(request, f'حدث خطأ في تحديث الكراسة: {str(e)}')
     
     grade_levels = GradeLevel.objects.filter(is_active=True).select_related('education_level').order_by('education_level__order', 'order')
@@ -1207,10 +1228,13 @@ def delete_notebook(request, pk):
     
     context = {
         'notebook': notebook,
-        'page_title': f'حذف الكراسة - {notebook.name}'
+        'page_title': f'حذف الكراسة - {notebook.name}',
+        'object_label': 'الكراسة',
+        'object_name': notebook.name,
+        'cancel_url': reverse('books_inventory:notebook_detail', args=[pk]),
     }
     
-    return render(request, 'books_inventory/delete_notebook.html', context)
+    return render(request, 'books_inventory/confirm_delete.html', context)
 
 
 # ============================================================================
@@ -1358,7 +1382,7 @@ def add_supply(request):
             return redirect('books_inventory:supply_detail', pk=supply.pk)
             
         except Exception as e:
-            print(f"خطأ في إضافة الأداة المدرسية: {e}")
+            logger.exception("خطأ في إضافة الأداة المدرسية")
             messages.error(request, f'حدث خطأ أثناء إضافة الأداة المدرسية: {str(e)}')
             return redirect('books_inventory:add_supply')
     
@@ -1409,7 +1433,7 @@ def edit_supply(request, pk):
             return redirect('books_inventory:supply_detail', pk=supply.pk)
             
         except Exception as e:
-            print(f"خطأ في تعديل الأداة المدرسية: {e}")
+            logger.exception("خطأ في تعديل الأداة المدرسية")
             messages.error(request, f'حدث خطأ أثناء تعديل الأداة المدرسية: {str(e)}')
     
     # GET request - عرض النموذج
@@ -1445,10 +1469,13 @@ def delete_supply(request, pk):
     
     context = {
         'supply': supply,
-        'page_title': f'حذف الأداة - {supply.name}'
+        'page_title': f'حذف الأداة - {supply.name}',
+        'object_label': 'الأداة المدرسية',
+        'object_name': supply.name,
+        'cancel_url': reverse('books_inventory:supply_detail', args=[pk]),
     }
     
-    return render(request, 'books_inventory/delete_supply.html', context)
+    return render(request, 'books_inventory/confirm_delete.html', context)
 
 
 # ============================================================================
@@ -1565,7 +1592,7 @@ def add_supplier(request):
             return redirect('books_inventory:supplier_detail', pk=supplier.pk)
             
         except Exception as e:
-            print(f"خطأ في إضافة المورد: {e}")
+            logger.exception("خطأ في إضافة المورد")
             messages.error(request, f'حدث خطأ في إضافة المورد: {str(e)}')
             return redirect('books_inventory:add_supplier')
     
@@ -1618,7 +1645,7 @@ def edit_supplier(request, pk):
             return redirect('books_inventory:supplier_detail', pk=supplier.pk)
             
         except Exception as e:
-            print(f"خطأ في تحديث المورد: {e}")
+            logger.exception("خطأ في تحديث المورد")
             messages.error(request, f'حدث خطأ في تحديث المورد: {str(e)}')
             return redirect('books_inventory:edit_supplier', pk=pk)
     
@@ -1767,12 +1794,7 @@ def add_receipt(request):
                                     unit_cost=unit_cost,
                                     total_cost=quantity * unit_cost
                                 )
-                                
-                                # تحديث مخزون الكتاب
-                                book.total_stock += quantity
-                                book.damaged_count += damaged
-                                if hasattr(book, 'update_stock'):
-                                    book.update_stock()
+                                # المخزون يُحدَّث تلقائياً عند إنشاء عنصر الإيصال (models.adjust_item_stock)
                                 
                                 total_items += quantity
                                 total_damaged += damaged
@@ -1796,12 +1818,7 @@ def add_receipt(request):
                                     unit_cost=unit_cost,
                                     total_cost=quantity * unit_cost
                                 )
-                                
-                                # تحديث مخزون الكراسة
-                                notebook.total_stock += quantity
-                                notebook.damaged_count += damaged
-                                if hasattr(notebook, 'update_stock'):
-                                    notebook.update_stock()
+                                # المخزون يُحدَّث تلقائياً عند إنشاء عنصر الإيصال (models.adjust_item_stock)
                                 
                                 total_items += quantity
                                 total_damaged += damaged
@@ -1825,12 +1842,7 @@ def add_receipt(request):
                                     unit_cost=unit_cost,
                                     total_cost=quantity * unit_cost
                                 )
-                                
-                                # تحديث مخزون الأداة المدرسية
-                                supply.total_stock += quantity
-                                supply.damaged_count += damaged
-                                if hasattr(supply, 'update_stock'):
-                                    supply.update_stock()
+                                # المخزون يُحدَّث تلقائياً عند إنشاء عنصر الإيصال (models.adjust_item_stock)
                                 
                                 total_items += quantity
                                 total_damaged += damaged
@@ -1846,7 +1858,7 @@ def add_receipt(request):
             return redirect('books_inventory:receipt_detail', pk=receipt.pk)
             
         except Exception as e:
-            print(f"خطأ في إنشاء الإيصال: {e}")
+            logger.exception("خطأ في إنشاء الإيصال")
             messages.error(request, f'حدث خطأ في إنشاء الإيصال: {str(e)}')
             return redirect('books_inventory:add_receipt')
     
@@ -2086,74 +2098,81 @@ def create_student_distribution(request):
             # تحويل العناصر المختارة من JSON
             selected_items = json.loads(selected_items_json)
             
-            # إنشاء التوزيع
-            distribution = StudentDistribution.objects.create(
-                student=student,
-                distribution_date=distribution_date,
-                distributed_by=request.user,
-                status=status,
-                notes=notes,
-                first_installment_verified=True,  # بناءً على فلترة البحث
-                verification_date=timezone.now()
-            )
+            # التحقق من توفر المخزون قبل خصم أي كمية
+            if mark_as_distributed:
+                shortages = []
+                for key, model, label in (('books', Book, 'title'), ('notebooks', Notebook, 'name'), ('supplies', SchoolSupply, 'name')):
+                    for item_data in selected_items.get(key, []):
+                        obj = model.objects.filter(id=item_data['id']).first()
+                        if obj is None:
+                            shortages.append(f'عنصر غير موجود ({item_data["id"]})')
+                        elif int(item_data['quantity']) > obj.available_stock:
+                            shortages.append(f'{getattr(obj, label)}: المطلوب {item_data["quantity"]} والمتاح {obj.available_stock}')
+                if shortages:
+                    messages.error(request, 'المخزون غير كافٍ: ' + ' | '.join(shortages[:5]))
+                    return redirect('books_inventory:create_distribution')
             
-            total_items = 0
+            # إنشاء التوزيع وعناصره كوحدة واحدة: إما ينجح كله أو لا يُحفظ شيء
+            with transaction.atomic():
             
-            # إضافة الكتب
-            for book_data in selected_items.get('books', []):
-                book = Book.objects.get(id=book_data['id'])
-                BookDistributionItem.objects.create(
-                    distribution=distribution,
-                    book=book,
-                    quantity_requested=book_data['quantity'],
-                    quantity_distributed=book_data['quantity'] if mark_as_distributed else 0,
-                    is_distributed=mark_as_distributed
+                # إنشاء التوزيع
+                distribution = StudentDistribution.objects.create(
+                    student=student,
+                    distribution_date=distribution_date,
+                    distributed_by=request.user,
+                    status=status,
+                    notes=notes,
+                    first_installment_verified=True,  # بناءً على فلترة البحث
+                    verification_date=timezone.now()
                 )
-                total_items += book_data['quantity']
-                
-                # تحديث المخزون إذا تم وضع علامة التوزيع
-                if mark_as_distributed:
-                    book.distributed_count += book_data['quantity']
-                    if hasattr(book, 'update_stock'):
-                        book.update_stock()
             
-            # إضافة الكراسات
-            for notebook_data in selected_items.get('notebooks', []):
-                notebook = Notebook.objects.get(id=notebook_data['id'])
-                NotebookDistributionItem.objects.create(
-                    distribution=distribution,
-                    notebook=notebook,
-                    quantity_requested=notebook_data['quantity'],
-                    quantity_distributed=notebook_data['quantity'] if mark_as_distributed else 0,
-                    is_distributed=mark_as_distributed
-                )
-                total_items += notebook_data['quantity']
-                
-                if mark_as_distributed:
-                    notebook.distributed_count += notebook_data['quantity']
-                    if hasattr(notebook, 'update_stock'):
-                        notebook.update_stock()
+                total_items = 0
             
-            # إضافة الأدوات
-            for supply_data in selected_items.get('supplies', []):
-                supply = SchoolSupply.objects.get(id=supply_data['id'])
-                SupplyDistributionItem.objects.create(
-                    distribution=distribution,
-                    supply=supply,
-                    quantity_requested=supply_data['quantity'],
-                    quantity_distributed=supply_data['quantity'] if mark_as_distributed else 0,
-                    is_distributed=mark_as_distributed
-                )
-                total_items += supply_data['quantity']
+                # إضافة الكتب
+                for book_data in selected_items.get('books', []):
+                    book = Book.objects.get(id=book_data['id'])
+                    BookDistributionItem.objects.create(
+                        distribution=distribution,
+                        book=book,
+                        quantity_requested=book_data['quantity'],
+                        quantity_distributed=book_data['quantity'] if mark_as_distributed else 0,
+                        is_distributed=mark_as_distributed
+                    )
+                    total_items += book_data['quantity']
                 
-                if mark_as_distributed:
-                    supply.distributed_count += supply_data['quantity']
-                    if hasattr(supply, 'update_stock'):
-                        supply.update_stock()
+                    # المخزون يُخصم تلقائياً عند حفظ عنصر التوزيع (models._save_distribution_item)
             
-            # تحديث إجمالي العناصر
-            distribution.total_items = total_items
-            distribution.save()
+                # إضافة الكراسات
+                for notebook_data in selected_items.get('notebooks', []):
+                    notebook = Notebook.objects.get(id=notebook_data['id'])
+                    NotebookDistributionItem.objects.create(
+                        distribution=distribution,
+                        notebook=notebook,
+                        quantity_requested=notebook_data['quantity'],
+                        quantity_distributed=notebook_data['quantity'] if mark_as_distributed else 0,
+                        is_distributed=mark_as_distributed
+                    )
+                    total_items += notebook_data['quantity']
+                
+                    # المخزون يُخصم تلقائياً عند حفظ عنصر التوزيع (models._save_distribution_item)
+            
+                # إضافة الأدوات
+                for supply_data in selected_items.get('supplies', []):
+                    supply = SchoolSupply.objects.get(id=supply_data['id'])
+                    SupplyDistributionItem.objects.create(
+                        distribution=distribution,
+                        supply=supply,
+                        quantity_requested=supply_data['quantity'],
+                        quantity_distributed=supply_data['quantity'] if mark_as_distributed else 0,
+                        is_distributed=mark_as_distributed
+                    )
+                    total_items += supply_data['quantity']
+                
+                    # المخزون يُخصم تلقائياً عند حفظ عنصر التوزيع (models._save_distribution_item)
+            
+                # تحديث إجمالي العناصر
+                distribution.total_items = total_items
+                distribution.save()
             
             messages.success(request, f'تم إنشاء التوزيع للطالب {student.name} بنجاح!')
             return redirect('books_inventory:student_distribution_detail', pk=distribution.pk)
@@ -2366,7 +2385,7 @@ def student_search_api(request):
                 results.append(student_data)
                 
             except Exception as e:
-                print(f"خطأ في معالجة بيانات الطالب {student.name}: {e}")
+                logger.exception("خطأ في معالجة بيانات الطالب %s", student.name)
                 continue
         
         return JsonResponse({
@@ -2375,7 +2394,7 @@ def student_search_api(request):
         })
         
     except Exception as e:
-        print(f"خطأ في API البحث: {e}")
+        logger.exception("خطأ في API البحث")
         return JsonResponse({
             'error': f'حدث خطأ في البحث: {str(e)}',
             'results': []
@@ -2452,13 +2471,13 @@ def student_search_view(request):
                         student.latest_distribution = latest_distribution
                         
                     except Exception as e:
-                        print(f"خطأ في البحث عن بيانات الطالب {student.name}: {e}")
+                        logger.exception("خطأ في البحث عن بيانات الطالب %s", student.name)
                         student.first_installment_status = 'غير معروف'
                         student.payment_summary = {'total_fees': 0, 'total_payments': 0, 'total_owed': 0}
                         student.latest_distribution = None
                         
             except Exception as e:
-                print(f"خطأ في البحث عن الطلاب: {e}")
+                logger.exception("خطأ في البحث عن الطلاب")
                 messages.error(request, f'حدث خطأ أثناء البحث: {str(e)}')
                 students = []
     
@@ -2656,7 +2675,7 @@ def inventory_reports(request):
         recent_shortages = StockShortage.objects.order_by('-reported_date')[:10]
         
     except Exception as e:
-        print(f"خطأ في تقارير المخزن: {e}")
+        logger.exception("خطأ في تقارير المخزن")
         books_stats = notebooks_stats = supplies_stats = distribution_stats = shortage_stats = {}
         recent_receipts = recent_distributions = recent_shortages = []
     
@@ -3020,7 +3039,7 @@ def export_inventory_report(request, export_type):
             writer.writerow(['خطأ', 'نوع التصدير غير معروف'])
     
     except Exception as e:
-        print(f"خطأ في تصدير التقرير: {e}")
+        logger.exception("خطأ في تصدير التقرير")
         writer.writerow(['خطأ', f'حدث خطأ في تصدير التقرير: {str(e)}'])
     
     return response
@@ -3529,10 +3548,16 @@ def delete_receipt(request, pk):
         'book_items_count': book_items_count,
         'notebook_items_count': notebook_items_count,
         'supply_items_count': supply_items_count,
-        'page_title': f'حذف الإيصال - {receipt.receipt_number}'
+        'page_title': f'حذف الإيصال - {receipt.receipt_number}',
+        'object_label': 'الإيصال',
+        'object_name': receipt.receipt_number,
+        'cancel_url': reverse('books_inventory:receipt_detail', args=[pk]),
+        'warnings': [
+            f'يحتوي الإيصال على {book_items_count} كتاب و {notebook_items_count} كراسة و {supply_items_count} أداة',
+        ],
     }
     
-    return render(request, 'books_inventory/delete_receipt.html', context)
+    return render(request, 'books_inventory/confirm_delete.html', context)
 
 
 @require_http_methods(["POST"])
@@ -3654,6 +3679,7 @@ def shortage_detail(request, pk):
     context = {
         'shortage': shortage,
         'related_item': related_item,
+        'status_choices': StockShortage.SHORTAGE_STATUS_CHOICES,
         'page_title': f'بلاغ النقص - {shortage.item_name}'
     }
     
@@ -3674,11 +3700,15 @@ def update_shortage_status(request, pk):
             
             if new_status and new_status in [choice[0] for choice in StockShortage.SHORTAGE_STATUS_CHOICES]:
                 shortage.status = new_status
-                shortage.acknowledged_by = request.user
-                shortage.acknowledged_date = timezone.now()
                 
                 if notes:
-                    shortage.notes = f"{shortage.notes}\n---\n{notes}" if shortage.notes else notes
+                    stamp = f"[{timezone.localtime():%Y-%m-%d %H:%M} - {request.user.get_username()}] {notes}"
+                    if new_status == 'RESOLVED':
+                        shortage.resolution_notes = (
+                            f"{shortage.resolution_notes}\n{stamp}" if shortage.resolution_notes else stamp
+                        )
+                    else:
+                        shortage.notes = f"{shortage.notes}\n{stamp}" if shortage.notes else stamp
                 
                 shortage.save()
                 
@@ -3692,13 +3722,8 @@ def update_shortage_status(request, pk):
         except Exception as e:
             messages.error(request, f'حدث خطأ: {str(e)}')
     
-    context = {
-        'shortage': shortage,
-        'status_choices': StockShortage.SHORTAGE_STATUS_CHOICES,
-        'page_title': f'تحديث حالة البلاغ - {shortage.item_name}'
-    }
-    
-    return render(request, 'books_inventory/update_shortage_status.html', context)
+    # نموذج تحديث الحالة موجود داخل صفحة تفاصيل البلاغ
+    return redirect('books_inventory:shortage_detail', pk=shortage.pk)
 
 
 # ============================================================================
@@ -3875,7 +3900,7 @@ def student_payments_view(request):
                 ).order_by('-distribution_date').first()
                 
             except Exception as e:
-                print(f"خطأ في معالجة بيانات الطالب {student.name}: {e}")
+                logger.exception("خطأ في معالجة بيانات الطالب %s", student.name)
                 student.payment_status = 'UNKNOWN'
         
         context = {

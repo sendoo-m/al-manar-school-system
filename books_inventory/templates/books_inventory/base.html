@@ -4,18 +4,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}مخزن الكتب - مدرسة المنار{% endblock %}</title>
+    <title>{% block title %}مخزن الكتب - {{ SCHOOL_NAME }}{% endblock %}</title>
     
     <!-- Google Fonts - Cairo -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'vendor/cairo/cairo.css' %}">
     
     <!-- Bootstrap RTL CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.rtl.min.css' %}">
     
     <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
     
     <!-- Custom CSS -->
     <style>
@@ -573,15 +571,18 @@
 
     <!-- Block للـ CSS الإضافي -->
     {% block extra_css %}{% endblock %}
+    <link rel="icon" href="{% if SCHOOL.logo_url %}{{ SCHOOL.logo_url }}{% else %}{% static 'img/favicon.svg' %}{% endif %}">
+    <!-- الهوية البصرية الموحّدة لكل الأقسام -->
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
 </head>
-<body>
+<body class="app-shell">
     <!-- Sidebar -->
     <nav class="sidebar" id="sidebar">
         <!-- Header -->
         <div class="sidebar-header">
-            <img src="{% static 'img/logo.png' %}" alt="Logo" onerror="this.style.display='none'">
+            <img src="{% if SCHOOL.logo_url %}{{ SCHOOL.logo_url }}{% else %}{% static 'img/favicon.svg' %}{% endif %}" alt="{{ SCHOOL_NAME }}" onerror="this.style.display='none'">
             <h5>مخزن الكتب والمطبوعات</h5>
-            <small>مدرسة المنار للغات</small>
+            <small>{{ SCHOOL_NAME }}</small>
         </div>
         
         <!-- Navigation -->
@@ -838,7 +839,7 @@
     </div>
 
     <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
     
     <!-- Custom JS -->
     <script>
@@ -915,5 +916,6 @@
     
     {% block extra_js %}
     {% endblock %}
+    <script src="{% static 'js/theme.js' %}"></script>
 </body>
 </html>

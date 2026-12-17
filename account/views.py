@@ -40,24 +40,31 @@ def get_dashboard_redirect_name(user):
         'TREASURY_ACCOUNTANT': 'treasury_management:dashboard',
         'TREASURY_CASHIER': 'treasury_management:dashboard',
         'TREASURY_VIEWER': 'treasury_management:dashboard',
-        'INVENTORY_MANAGER': 'books_inventory:dashboard',
+        'INVENTORY_MANAGER': 'home:books_inventory_dashboard',
     }
 
     return role_redirects.get(role, 'home:default_dashboard')
 
 
+@login_required
 def signup(request):
-    """إنشاء حساب جديد"""
+    """إنشاء حساب جديد — متاح لمدير النظام فقط (لا يوجد تسجيل عام في نظام مالي)"""
+    if not request.user.is_superuser:
+        messages.error(request, 'إنشاء الحسابات متاح لمدير النظام فقط')
+        return redirect(get_dashboard_redirect_name(request.user))
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
-            form.save()
-            messages.success(request, 'تم التسجيل بنجاح!')
-            return redirect('account:login')
+            new_user = form.save()
+            messages.success(request, f'تم إنشاء الحساب "{new_user.username}" بنجاح. لا تنسَ تعيين دور له من إعدادات المدرسة.')
+            return redirect('account:signup')
     else:
         form = CustomUserCreationForm()
 
     return render(request, 'account/signup.html', {'form': form})
+
+
+from django.utils.http import url_has_allowed_host_and_scheme
 
 
 def login_view(request):
@@ -76,10 +83,17 @@ def login_view(request):
                         request,
                         'حسابك غير نشط أو لم يتم تحديد دور لك. يرجى التواصل مع الإدارة.'
                     )
-                    return render(request, 'account/login.html', {'form': form})
+                    return render(request, 'account/login.html', {'form': form, 'next': request.POST.get('next') or request.GET.get('next', '')})
 
                 auth_login(request, user)
                 request.session['last_activity'] = time.time()
+
+                # الرجوع للصفحة المطلوبة قبل تسجيل الدخول (مع منع التحويل لمواقع خارجية)
+                next_url = request.POST.get('next') or request.GET.get('next')
+                if next_url and url_has_allowed_host_and_scheme(
+                    next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+                ):
+                    return redirect(next_url)
 
                 redirect_name = get_dashboard_redirect_name(user)
                 try:
@@ -91,7 +105,7 @@ def login_view(request):
     else:
         form = AuthenticationForm()
 
-    return render(request, 'account/login.html', {'form': form})
+    return render(request, 'account/login.html', {'form': form, 'next': request.POST.get('next') or request.GET.get('next', '')})
 
 
 @login_required
@@ -196,7 +210,7 @@ def heartbeat(request):
 #         'TREASURY_VIEWER': 'treasury_management:dashboard',
 
 #         # أدوار المخازن
-#         'INVENTORY_MANAGER': 'books_inventory:dashboard',
+#         'INVENTORY_MANAGER': 'home:books_inventory_dashboard',
 #     }
 
 #     return role_redirects.get(role, 'home:default_dashboard')

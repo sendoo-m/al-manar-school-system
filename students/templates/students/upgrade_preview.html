@@ -145,16 +145,6 @@
 {% block content %}
 <!-- ملخص العملية -->
 <div class="summary-cards">
-    {% with total_students=0 upgrade_count=0 graduate_count=0 %}
-        {% for grade_id, data in preview_data.items %}
-            {% if data.action == 'upgrade' %}
-                {% add upgrade_count data.student_count as upgrade_count %}
-            {% else %}
-                {% add graduate_count data.student_count as graduate_count %}
-            {% endif %}
-            {% add total_students data.student_count as total_students %}
-        {% endfor %}
-        
         <div class="summary-card summary-total">
             <h3 class="text-primary">{{ total_students }}</h3>
             <h6>إجمالي الطلاب</h6>
@@ -169,7 +159,6 @@
             <h3 class="text-warning">{{ graduate_count }}</h3>
             <h6>سيتم تخريجهم</h6>
         </div>
-    {% endwith %}
 </div>
 
 <!-- جدول المعاينة -->

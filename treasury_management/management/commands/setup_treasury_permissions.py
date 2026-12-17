@@ -96,13 +96,9 @@ class Command(BaseCommand):
             from treasury_management.models import Treasury, Account, Transaction
             
             # محاولة استيراد Expense إذا كان موجود
-            try:
-                from treasury_management.models import Expense
-                models = [Treasury, Account, Transaction, Expense]
-                self.stdout.write('📦 تم العثور على جميع النماذج')
-            except ImportError:
-                models = [Treasury, Account, Transaction]
-                self.stdout.write('📦 تم العثور على النماذج الأساسية (بدون Expense)')
+            from treasury_management.models import DailyExpense, ExpenseCategory
+            models = [Treasury, Account, Transaction, DailyExpense, ExpenseCategory]
+            self.stdout.write('📦 تم العثور على جميع النماذج')
             
             # الحصول على أنواع المحتوى
             content_types = [ContentType.objects.get_for_model(model) for model in models]

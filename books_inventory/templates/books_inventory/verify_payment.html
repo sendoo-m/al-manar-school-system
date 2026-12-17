@@ -1,0 +1,53 @@
+{% extends 'books_inventory/base.html' %}
+
+{% block title %}{{ page_title }} - مخزن الكتب{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'books_inventory:inventory_home' %}">الرئيسية</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'books_inventory:distributions_list' %}">التوزيعات</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'books_inventory:student_distribution_detail' distribution.pk %}">{{ distribution.student.name }}</a></li>
+                <li class="breadcrumb-item active">تأكيد الدفع</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="fas fa-check-circle"></i> تأكيد دفع القسط الأول</h4>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="card-body">
+                    <table class="table table-borderless">
+                        <tr><th class="w-25">الطالب</th><td><strong>{{ distribution.student.name }}</strong></td></tr>
+                        <tr><th>الرقم القومي</th><td>{{ distribution.student.national_number|default:"غير محدد" }}</td></tr>
+                        <tr><th>حالة التوزيع</th><td>{{ distribution.get_status_display }}</td></tr>
+                        <tr><th>حالة التحقق</th><td>
+                            {% if distribution.first_installment_verified %}
+                            <span class="badge bg-success">تم التحقق {{ distribution.verification_date|date:"Y-m-d H:i" }}</span>
+                            {% else %}<span class="badge bg-warning text-dark">لم يتم التحقق بعد</span>{% endif %}
+                        </td></tr>
+                    </table>
+                    <div class="mb-0">
+                        <label class="form-label">ملاحظات التحقق</label>
+                        <textarea name="notes" class="form-control" rows="3" placeholder="مثال: رقم إيصال القسط الأول">{{ distribution.verification_notes }}</textarea>
+                    </div>
+                </div>
+                <div class="card-footer d-flex justify-content-between">
+                    <a href="{% url 'books_inventory:student_distribution_detail' distribution.pk %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-right"></i> إلغاء
+                    </a>
+                    <button type="submit" class="btn btn-success"><i class="fas fa-check"></i> تأكيد الدفع</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

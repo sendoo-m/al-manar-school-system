@@ -1,0 +1,703 @@
+#
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "معلومات النظام"
+msgstr "System information"
+
+msgid "نشط"
+msgstr "Active"
+
+msgid "غير نشط"
+msgstr "Inactive"
+
+msgid "يمكن وجود إعدادات نظام واحدة فقط في النظام"
+msgstr "Only one system settings record can exist."
+
+msgid "نسبة غرامة التأخير يجب أن تكون بين 0% و 50%"
+msgstr "The late payment penalty must be between 0% and 50%."
+
+msgid "الحد الأقصى للطلاب يجب أن يكون بين 5 و 100 طالب"
+msgstr "Maximum students per classroom must be between 5 and 100."
+
+msgid "معلومات المدرسة الأساسية"
+msgstr "School information"
+
+msgid "المعلومات الأساسية التي تظهر في جميع المستندات والتقارير"
+msgstr "Shown on all documents, receipts and reports."
+
+msgid "الإعدادات المالية"
+msgstr "Financial settings"
+
+msgid "إعدادات النظام العامة"
+msgstr "General settings"
+
+msgid "إعدادات الإيصالات والتقارير"
+msgstr "Receipts & reports"
+
+msgid "المدرسة"
+msgstr "School"
+
+msgid "معاينة الشعار"
+msgstr "Logo preview"
+
+msgid "التنبيهات"
+msgstr "Notifications"
+
+msgid "البريد الإلكتروني"
+msgstr "Email"
+
+msgid "العام الحالي"
+msgstr "Current year"
+
+msgid "أعوام أخرى"
+msgstr "Other years"
+
+msgid "معلومات السنة الدراسية"
+msgstr "Academic year"
+
+msgid "إعدادات الفصول الدراسية"
+msgstr "Terms"
+
+msgid "تواريخ بداية ونهاية كل فصل دراسي"
+msgstr "Start and end dates of each term."
+
+msgid "الطلاب"
+msgstr "Students"
+
+msgid "الحالة"
+msgstr "Status"
+
+msgid "تعيين كعام دراسي حالي"
+msgstr "Set as current academic year"
+
+msgid "اختر عاماً دراسياً واحداً فقط."
+msgstr "Select exactly one academic year."
+
+msgid "تم تعيين %(name)s كعام دراسي حالي."
+msgstr "%(name)s is now the current academic year."
+
+msgid "الفئة العمرية"
+msgstr "Age range"
+
+msgid "%(min)s – %(max)s سنة"
+msgstr "%(min)s – %(max)s years"
+
+msgid "الصفوف"
+msgstr "Grades"
+
+msgid "المصروف"
+msgstr "Fee"
+
+msgid "المبلغ والأقساط"
+msgstr "Amount & installments"
+
+msgid "إلزامي"
+msgstr "Mandatory"
+
+msgid "اختياري"
+msgstr "Optional"
+
+msgid "الخصم"
+msgstr "Discount"
+
+msgid "القيمة والحدود"
+msgstr "Value & limits"
+
+msgid "الصلاحية"
+msgstr "Validity"
+
+msgid "قيمة الخصم"
+msgstr "Value"
+
+msgid "مفتوح"
+msgstr "Open-ended"
+
+msgid "يتطلب موافقة"
+msgstr "Requires approval"
+
+msgid "الاسم الكامل"
+msgstr "Full name"
+
+msgid "العملية"
+msgstr "Action"
+
+msgid "اسم المدرسة"
+msgstr "school name"
+
+msgid "اسم المدرسة بالإنجليزية"
+msgstr "school name (English)"
+
+msgid "شعار المدرسة"
+msgstr "school logo"
+
+msgid "ختم المدرسة"
+msgstr "school stamp"
+
+msgid "عنوان المدرسة"
+msgstr "school address"
+
+msgid "هاتف المدرسة"
+msgstr "school phone"
+
+msgid "فاكس المدرسة"
+msgstr "school fax"
+
+msgid "بريد إلكتروني"
+msgstr "email"
+
+msgid "موقع المدرسة"
+msgstr "school website"
+
+msgid "رمز العملة"
+msgstr "currency symbol"
+
+msgid "اسم العملة"
+msgstr "currency name"
+
+msgid "عدد الأقساط الافتراضي"
+msgstr "default number of installments"
+
+msgid "نسبة غرامة التأخير %"
+msgstr "late payment penalty %"
+
+msgid "فترة السماح (أيام)"
+msgstr "grace period (days)"
+
+msgid "العربية"
+msgstr "Arabic"
+
+msgid "لغة النظام"
+msgstr "system language"
+
+msgid "الحد الأقصى للطلاب بالفصل"
+msgstr "max students per classroom"
+
+msgid "نص تذييل الإيصالات"
+msgstr "receipt footer text"
+
+msgid "شروط وأحكام الإيصالات"
+msgstr "receipt terms & conditions"
+
+msgid "محدث بواسطة"
+msgstr "updated by"
+
+msgid "إعدادات النظام"
+msgstr "system settings"
+
+msgid "إعدادات %(name)s"
+msgstr "%(name)s settings"
+
+msgid "العام الدراسي"
+msgstr "academic year"
+
+msgid "مثال: 2024-2025"
+msgstr "e.g. 2024-2025"
+
+msgid "تاريخ البداية"
+msgstr "start date"
+
+msgid "تاريخ النهاية"
+msgstr "end date"
+
+msgid "بداية الفصل الأول"
+msgstr "first term start"
+
+msgid "نهاية الفصل الأول"
+msgstr "first term end"
+
+msgid "بداية الفصل الثاني"
+msgstr "second term start"
+
+msgid "نهاية الفصل الثاني"
+msgstr "second term end"
+
+msgid "الأعوام الدراسية"
+msgstr "academic years"
+
+msgid "المرحلة التعليمية"
+msgstr "education level"
+
+msgid "المرحلة بالإنجليزية"
+msgstr "name (English)"
+
+msgid "وصف المرحلة"
+msgstr "description"
+
+msgid "العمر الأدنى"
+msgstr "minimum age"
+
+msgid "العمر الأقصى"
+msgstr "maximum age"
+
+msgid "ترتيب العرض"
+msgstr "display order"
+
+msgid "لترتيب المراحل في القوائم"
+msgstr "Controls the order in lists."
+
+msgid "المراحل التعليمية"
+msgstr "education levels"
+
+msgid "اسم الصف"
+msgstr "grade name"
+
+msgid "اسم الصف بالإنجليزية"
+msgstr "grade name (English)"
+
+msgid "رقم الصف"
+msgstr "grade number"
+
+msgid "مثال: 1 للصف الأول"
+msgstr "e.g. 1 for first grade"
+
+msgid "العمر المعتاد"
+msgstr "typical age"
+
+msgid "الصف الدراسي"
+msgstr "grade level"
+
+msgid "الصفوف الدراسية"
+msgstr "grade levels"
+
+msgid "مصروفات دراسية"
+msgstr "Tuition fees"
+
+msgid "مصروفات كتب"
+msgstr "Book fees"
+
+msgid "مصروفات ملابس"
+msgstr "Uniform fees"
+
+msgid "مصروفات نقل"
+msgstr "Transport fees"
+
+msgid "مصروفات وجبات"
+msgstr "Meal fees"
+
+msgid "مصروفات أنشطة"
+msgstr "Activity fees"
+
+msgid "رسوم تسجيل"
+msgstr "Registration fees"
+
+msgid "مصروفات أخرى"
+msgstr "Other fees"
+
+msgid "نوع المصروفات"
+msgstr "fee type"
+
+msgid "اسم المصروفات"
+msgstr "fee name"
+
+msgid "المبلغ الإجمالي"
+msgstr "total amount"
+
+msgid "عدد الأقساط"
+msgstr "number of installments"
+
+msgid "مبلغ القسط"
+msgstr "installment amount"
+
+msgid "تاريخ استحقاق القسط الأول"
+msgstr "first installment due date"
+
+msgid "فترة بين الأقساط (أيام)"
+msgstr "days between installments"
+
+msgid "إجباري"
+msgstr "mandatory"
+
+msgid "إعدادات المصروفات"
+msgstr "fee settings"
+
+msgid "نسبة مئوية"
+msgstr "Percentage"
+
+msgid "مبلغ ثابت"
+msgstr "Fixed amount"
+
+msgid "خصم الأشقاء"
+msgstr "Sibling discount"
+
+msgid "خصم الحالة المالية"
+msgstr "Financial hardship discount"
+
+msgid "خصم التفوق الأكاديمي"
+msgstr "Academic excellence discount"
+
+msgid "خصم أبناء الموظفين"
+msgstr "Staff children discount"
+
+msgid "خصم الدفع المبكر"
+msgstr "Early payment discount"
+
+msgid "خصم الولاء"
+msgstr "Loyalty discount"
+
+msgid "خصومات أخرى"
+msgstr "Other discounts"
+
+msgid "على إجمالي مصروفات الطالب"
+msgstr "On the student's total fees"
+
+msgid "على كل قسط"
+msgstr "On each installment"
+
+msgid "على إجمالي نوع مصروف معين"
+msgstr "On the total of a specific fee type"
+
+msgid "اسم الخصم"
+msgstr "discount name"
+
+msgid "فئة الخصم"
+msgstr "category"
+
+msgid "نوع الخصم"
+msgstr "discount type"
+
+msgid "نطاق تطبيق الخصم"
+msgstr "application scope"
+
+msgid ""
+"حدد هل الخصم يطبق على إجمالي المصروفات أم على كل قسط أم على نوع مصروف معين"
+msgstr ""
+"Apply the discount to the total fees, to each installment, or to a specific "
+"fee type."
+
+msgid "النسبة المئوية"
+msgstr "percentage"
+
+msgid "المبلغ الثابت"
+msgstr "fixed amount"
+
+msgid "الصفوف المطبق عليها"
+msgstr "applicable grades"
+
+msgid "أنواع المصروفات المطبق عليها"
+msgstr "applicable fee types"
+
+msgid "اكتب أنواع المصروفات مفصولة بفواصل مثل: TUITION,BOOKS,TRANSPORT"
+msgstr "Comma-separated fee types, e.g. TUITION,BOOKS,TRANSPORT"
+
+msgid "الحد الأقصى لمبلغ الخصم"
+msgstr "maximum discount amount"
+
+msgid "الحد الأدنى للمبلغ لتطبيق الخصم"
+msgstr "minimum amount to apply the discount"
+
+msgid "صالح من تاريخ"
+msgstr "valid from"
+
+msgid "صالح حتى تاريخ"
+msgstr "valid until"
+
+msgid "وصف الخصم"
+msgstr "description"
+
+msgid "تاريخ الإنشاء"
+msgstr "created"
+
+msgid "تاريخ التحديث"
+msgstr "updated"
+
+msgid "إعدادات الخصم"
+msgstr "discount setting"
+
+msgid "إعدادات الخصومات"
+msgstr "discount settings"
+
+msgid "في الانتظار"
+msgstr "Pending"
+
+msgid "موافق عليه"
+msgstr "Approved"
+
+msgid "مرفوض"
+msgstr "Rejected"
+
+msgid "منتهي الصلاحية"
+msgstr "Expired"
+
+msgid "الطالب"
+msgstr "student"
+
+msgid "المبلغ الأصلي"
+msgstr "original amount"
+
+msgid "مبلغ الخصم المطبق"
+msgstr "discount applied"
+
+msgid "المبلغ النهائي"
+msgstr "final amount"
+
+msgid "نطاق التطبيق وقت الخصم"
+msgstr "scope at time of discount"
+
+msgid "نوع المصروف المطبق عليه"
+msgstr "fee type"
+
+msgid "القسط المرتبط"
+msgstr "linked installment"
+
+msgid "موافق عليه بواسطة"
+msgstr "approved by"
+
+msgid "تاريخ الموافقة"
+msgstr "approval date"
+
+msgid "سبب التقدم للخصم"
+msgstr "reason for application"
+
+msgid "ملاحظات الإدارة"
+msgstr "admin notes"
+
+msgid "منشأ بواسطة"
+msgstr "created by"
+
+msgid "خصم الطالب"
+msgstr "student discount"
+
+msgid "خصومات الطلاب"
+msgstr "student discounts"
+
+msgid "مدير النظام"
+msgstr "System administrator"
+
+msgid "مدير المدرسة"
+msgstr "School manager"
+
+msgid "موظف الحسابات"
+msgstr "Accountant"
+
+msgid "موظف شؤون الطلاب"
+msgstr "Student affairs officer"
+
+msgid "مدير الخزينة العام"
+msgstr "Treasury administrator"
+
+msgid "مدير الخزينة"
+msgstr "Treasury manager"
+
+msgid "محاسب الخزينة"
+msgstr "Treasury accountant"
+
+msgid "أمين الخزينة"
+msgstr "Cashier"
+
+msgid "مراجع الخزينة"
+msgstr "Treasury auditor"
+
+msgid "موظف مخزن الكتب"
+msgstr "Books store officer"
+
+msgid "موظف مخزن الملابس"
+msgstr "Uniforms store officer"
+
+msgid "مدير المخازن"
+msgstr "Inventory manager"
+
+msgid "صلاحيات إضافية"
+msgstr "extra permissions"
+
+msgid "JSON format للصلاحيات الخاصة"
+msgstr "Extra permissions in JSON format"
+
+msgid "دور المستخدم"
+msgstr "user role"
+
+msgid "أدوار المستخدمين"
+msgstr "user roles"
+
+msgid "رسائل نصية"
+msgstr "SMS"
+
+msgid "إشعارات النظام"
+msgstr "In-app notifications"
+
+msgid "تنبيه قبل موعد الاستحقاق (أيام)"
+msgstr "remind before due date (days)"
+
+msgid "تنبيه المتأخرات"
+msgstr "overdue payment alerts"
+
+msgid "تنبيه الرصيد المنخفض"
+msgstr "low balance alerts"
+
+msgid "تنبيه تسجيل طالب جديد"
+msgstr "new student registration alerts"
+
+msgid "وسيلة التنبيه"
+msgstr "notification method"
+
+msgid "خادم البريد"
+msgstr "email host"
+
+msgid "منفذ البريد"
+msgstr "email port"
+
+msgid "اسم المستخدم"
+msgstr "username"
+
+msgid "كلمة المرور"
+msgstr "password"
+
+msgid "استخدام TLS"
+msgstr "use TLS"
+
+msgid "إعدادات التنبيهات"
+msgstr "notification settings"
+
+msgid "تنسيق التصدير الافتراضي"
+msgstr "default export format"
+
+msgid "عدد السجلات لكل صفحة"
+msgstr "rows per page"
+
+msgid "تضمين شعار المدرسة في التقارير"
+msgstr "include school logo in reports"
+
+msgid "إظهار التفاصيل في التقارير المالية"
+msgstr "show details in financial reports"
+
+msgid "تجميع المدفوعات حسب الشهر"
+msgstr "group payments by month"
+
+msgid "تضمين صور الطلاب"
+msgstr "include student photos"
+
+msgid "إظهار معلومات اتصال ولي الأمر"
+msgstr "show guardian contact info"
+
+msgid "إعدادات التقارير"
+msgstr "report settings"
+
+msgid "الحد الأدنى لطول كلمة المرور"
+msgstr "minimum password length"
+
+msgid "تطلب رموز خاصة"
+msgstr "require special characters"
+
+msgid "تطلب أرقام"
+msgstr "require numbers"
+
+msgid "انتهاء صلاحية كلمة المرور (أيام)"
+msgstr "password expiry (days)"
+
+msgid "انتهاء الجلسة (دقائق)"
+msgstr "session timeout (minutes)"
+
+msgid "الحد الأقصى لمحاولات تسجيل الدخول"
+msgstr "max login attempts"
+
+msgid "مدة قفل الحساب (دقائق)"
+msgstr "account lockout (minutes)"
+
+msgid "تسجيل أنشطة المستخدمين"
+msgstr "log user activity"
+
+msgid "تسجيل العمليات المالية"
+msgstr "log financial transactions"
+
+msgid "تكرار النسخ الاحتياطي (أيام)"
+msgstr "backup frequency (days)"
+
+msgid "إعدادات الأمان"
+msgstr "security settings"
+
+msgid "إنشاء"
+msgstr "Create"
+
+msgid "تحديث"
+msgstr "Update"
+
+msgid "حذف"
+msgstr "Delete"
+
+msgid "عرض"
+msgstr "View"
+
+msgid "تسجيل دخول"
+msgstr "Login"
+
+msgid "تسجيل خروج"
+msgstr "Logout"
+
+msgid "عام دراسي"
+msgstr "Academic year"
+
+msgid "مرحلة تعليمية"
+msgstr "Education level"
+
+msgid "صف دراسي"
+msgstr "Grade level"
+
+msgid "مصروفات مدرسية"
+msgstr "School fees"
+
+msgid "خصم"
+msgstr "Discount"
+
+msgid "إعداد نظام"
+msgstr "System setting"
+
+msgid "دور مستخدم"
+msgstr "User role"
+
+msgid "معلومات المدرسة"
+msgstr "School info"
+
+msgid "أخرى"
+msgstr "Other"
+
+msgid "المستخدم"
+msgstr "user"
+
+msgid "نوع العملية"
+msgstr "action"
+
+msgid "نوع الإعداد"
+msgstr "setting type"
+
+msgid "معرف الكائن"
+msgstr "object ID"
+
+msgid "اسم الكائن"
+msgstr "object"
+
+msgid "القيمة السابقة"
+msgstr "old value"
+
+msgid "القيمة الجديدة"
+msgstr "new value"
+
+msgid "وصف العملية"
+msgstr "description"
+
+msgid "وقت العملية"
+msgstr "time"
+
+msgid "عنوان IP"
+msgstr "IP address"
+
+msgid "معلومات المتصفح"
+msgstr "user agent"
+
+msgid "سجل إعدادات"
+msgstr "settings log entry"
+
+msgid "سجلات الإعدادات"
+msgstr "settings log"
+
+msgid "مستخدم محذوف"
+msgstr "deleted user"
+
+msgid "سجل #%(pk)s"
+msgstr "Log #%(pk)s"
+
+msgid "إعدادات المدرسة"
+msgstr "School settings"

@@ -19,6 +19,9 @@ from .reports import (
 )
 
 from students.models import Student, ArchiveStudent
+import logging
+
+logger = logging.getLogger(__name__)
 from school_settings.models import (
     AcademicYear as SettingsAcademicYear, 
     EducationLevel, 
@@ -156,7 +159,7 @@ def reports_home(request):
         )[:8]
 
     except Exception as e:
-        print(f"خطأ في تحميل إحصائيات المدفوعات داخل التقارير: {e}")
+        logger.exception("خطأ في تحميل إحصائيات المدفوعات داخل التقارير: %s", e)
 
     # ============================================================
     # إحصائيات الخزنة إن كان التطبيق موجودًا
@@ -176,25 +179,33 @@ def reports_home(request):
         treasury_stats['available'] = True
 
         today_income = Transaction.objects.filter(
+            is_cancelled=False,
+            is_approved=True,
             transaction_type='INCOME',
-            created_date__date=today
+            transaction_date__date=today
         ).aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
 
         today_expense = Transaction.objects.filter(
+            is_cancelled=False,
+            is_approved=True,
             transaction_type='EXPENSE',
-            created_date__date=today
+            transaction_date__date=today
         ).aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
 
         month_income = Transaction.objects.filter(
+            is_cancelled=False,
+            is_approved=True,
             transaction_type='INCOME',
-            created_date__date__gte=month_start,
-            created_date__date__lte=today,
+            transaction_date__date__gte=month_start,
+            transaction_date__date__lte=today,
         ).aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
 
         month_expense = Transaction.objects.filter(
+            is_cancelled=False,
+            is_approved=True,
             transaction_type='EXPENSE',
-            created_date__date__gte=month_start,
-            created_date__date__lte=today,
+            transaction_date__date__gte=month_start,
+            transaction_date__date__lte=today,
         ).aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
 
         treasury_stats.update({
@@ -206,7 +217,7 @@ def reports_home(request):
         })
 
     except Exception as e:
-        print(f"تطبيق الخزنة غير متاح أو أسماء الحقول مختلفة: {e}")
+        logger.exception("تطبيق الخزنة غير متاح أو أسماء الحقول مختلفة: %s", e)
 
     # ============================================================
     # روابط التقارير المتاحة
@@ -286,7 +297,7 @@ def reports_home(request):
         pending_discount_requests = pending_qs[:5]
 
     except Exception as e:
-        print(f"تعذر تحميل طلبات الخصومات المنتظرة في مركز التقارير: {e}")
+        logger.exception("تعذر تحميل طلبات الخصومات المنتظرة في مركز التقارير: %s", e)
 
     context = {
         'today': today,
@@ -465,7 +476,7 @@ def daily_report(request):
         )[:10]
 
     except Exception as e:
-        print(f"خطأ في تحميل بيانات المدفوعات للتقرير اليومي الموحد: {e}")
+        logger.exception("خطأ في تحميل بيانات المدفوعات للتقرير اليومي الموحد: %s", e)
 
     # ============================================================
     # الخزنة إن وجدت
@@ -484,8 +495,10 @@ def daily_report(request):
         from treasury_management.models import Transaction
 
         transactions_today = Transaction.objects.filter(
-            created_date__date=target_date
-        ).order_by('-created_date')
+            is_cancelled=False,
+            is_approved=True,
+            transaction_date__date=target_date
+        ).order_by('-transaction_date')
 
         income = transactions_today.filter(
             transaction_type='INCOME'
@@ -510,7 +523,7 @@ def daily_report(request):
         recent_transactions = transactions_today[:10]
 
     except Exception as e:
-        print(f"الخزنة غير متاحة في التقرير اليومي الموحد أو أسماء الحقول مختلفة: {e}")
+        logger.exception("الخزنة غير متاحة في التقرير اليومي الموحد أو أسماء الحقول مختلفة: %s", e)
 
     context = {
         'target_date': target_date,
@@ -748,7 +761,7 @@ def monthly_report(request):
         ]
 
     except Exception as e:
-        print(f"خطأ في تحميل بيانات المدفوعات للتقرير الشهري الموحد: {e}")
+        logger.exception("خطأ في تحميل بيانات المدفوعات للتقرير الشهري الموحد: %s", e)
 
     # ============================================================
     # الخزنة إن وجدت
@@ -767,9 +780,11 @@ def monthly_report(request):
         from treasury_management.models import Transaction
 
         transactions_month = Transaction.objects.filter(
-            created_date__date__gte=month_start,
-            created_date__date__lte=month_end,
-        ).order_by('-created_date')
+            is_cancelled=False,
+            is_approved=True,
+            transaction_date__date__gte=month_start,
+            transaction_date__date__lte=month_end,
+        ).order_by('-transaction_date')
 
         income = transactions_month.filter(
             transaction_type='INCOME'
@@ -794,7 +809,7 @@ def monthly_report(request):
         recent_transactions = transactions_month[:10]
 
     except Exception as e:
-        print(f"الخزنة غير متاحة في التقرير الشهري الموحد أو أسماء الحقول مختلفة: {e}")
+        logger.exception("الخزنة غير متاحة في التقرير الشهري الموحد أو أسماء الحقول مختلفة: %s", e)
 
     context = {
         'year': year,
@@ -995,7 +1010,7 @@ def financial_report(request):
         )[:10]
 
     except Exception as e:
-        print(f"خطأ في تحميل بيانات التقرير المالي من payments: {e}")
+        logger.exception("خطأ في تحميل بيانات التقرير المالي من payments: %s", e)
 
     # ============================================================
     # بيانات الخزنة إن وجدت
@@ -1015,25 +1030,33 @@ def financial_report(request):
         treasury_data['available'] = True
 
         today_income = Transaction.objects.filter(
+            is_cancelled=False,
+            is_approved=True,
             transaction_type='INCOME',
-            created_date__date=today,
+            transaction_date__date=today,
         ).aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
 
         today_expense = Transaction.objects.filter(
+            is_cancelled=False,
+            is_approved=True,
             transaction_type='EXPENSE',
-            created_date__date=today,
+            transaction_date__date=today,
         ).aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
 
         month_income = Transaction.objects.filter(
+            is_cancelled=False,
+            is_approved=True,
             transaction_type='INCOME',
-            created_date__date__gte=month_start,
-            created_date__date__lte=today,
+            transaction_date__date__gte=month_start,
+            transaction_date__date__lte=today,
         ).aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
 
         month_expense = Transaction.objects.filter(
+            is_cancelled=False,
+            is_approved=True,
             transaction_type='EXPENSE',
-            created_date__date__gte=month_start,
-            created_date__date__lte=today,
+            transaction_date__date__gte=month_start,
+            transaction_date__date__lte=today,
         ).aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
 
         treasury_data.update({
@@ -1045,7 +1068,7 @@ def financial_report(request):
         })
 
     except Exception as e:
-        print(f"الخزنة غير متاحة داخل التقرير المالي أو أسماء الحقول مختلفة: {e}")
+        logger.exception("الخزنة غير متاحة داخل التقرير المالي أو أسماء الحقول مختلفة: %s", e)
 
     context = {
         'today': today,
@@ -1409,7 +1432,7 @@ def statistics_report(request):
         }
 
     except Exception as e:
-        print(f"تطبيق المدفوعات غير متاح في تقرير الإحصائيات أو يوجد اختلاف حقول: {e}")
+        logger.exception("تطبيق المدفوعات غير متاح في تقرير الإحصائيات أو يوجد اختلاف حقول: %s", e)
 
     # ============================================================
     # إحصائيات حسب العام الدراسي
@@ -1429,7 +1452,7 @@ def statistics_report(request):
             })
 
     except Exception as e:
-        print(f"خطأ في إحصائيات الأعوام الدراسية: {e}")
+        logger.exception("خطأ في إحصائيات الأعوام الدراسية: %s", e)
         academic_year_stats = []
 
     context = {

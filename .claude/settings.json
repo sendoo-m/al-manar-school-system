@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python manage.py check:*)",
+      "Bash(python manage.py test:*)",
+      "Bash(python manage.py smoke_check:*)",
+      "Bash(python manage.py showmigrations:*)",
+      "Bash(python manage.py makemigrations --check:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Bash(python manage.py flush:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-files.py\"" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/django-check.py\"", "timeout": 120 }
+        ]
+      }
+    ]
+  }
+}

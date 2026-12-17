@@ -1,3 +1,4 @@
+{% load static %}
 <!-- templates/report/base.html -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -7,13 +8,13 @@
     <title>{% block title %}مركز التقارير{% endblock %}</title>
 
     <!-- Bootstrap RTL -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.rtl.min.css' %}">
 
     <!-- Font Awesome -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
 
     <!-- Cairo Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'vendor/cairo/cairo.css' %}">
 
     <style>
         :root {
@@ -414,9 +415,12 @@
     </style>
 
     {% block extra_css %}{% endblock %}
+    <link rel="icon" href="{% if SCHOOL.logo_url %}{{ SCHOOL.logo_url }}{% else %}{% static 'img/favicon.svg' %}{% endif %}">
+    <!-- الهوية البصرية الموحّدة لكل الأقسام -->
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
 </head>
 
-<body>
+<body class="app-shell">
 
 <div class="report-wrapper">
 
@@ -564,7 +568,7 @@
 </div>
 
 <!-- Bootstrap -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
 
 <script>
 function toggleReportSidebar() {
@@ -594,5 +598,6 @@ document.addEventListener('click', function(event) {
 
 {% block extra_js %}{% endblock %}
 
+    <script src="{% static 'js/theme.js' %}"></script>
 </body>
 </html>

@@ -2637,6 +2637,7 @@ def reports(request):
 treasury_report = reports
 
 
+@treasury_access_required
 def export_treasury_report(request, report_type, from_date, to_date, treasury_id, export_format):
     if export_format != 'excel':
         messages.info(request, f'ميزة تصدير {export_format.upper()} قيد التطوير')
@@ -3582,14 +3583,17 @@ def coming_soon(request, feature_name=''):
     })
 
 
+@treasury_access_required
 def analytics_dashboard(request):
     return coming_soon(request, 'لوحة التحليلات')
 
 
+@treasury_access_required
 def financial_reports_advanced(request):
     return coming_soon(request, 'التقارير المالية المتقدمة')
 
 
+@treasury_access_required
 def budget_planning(request):
     return coming_soon(request, 'تخطيط الميزانية')
 

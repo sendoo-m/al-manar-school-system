@@ -1,0 +1,77 @@
+<!-- treasury_management/templates/treasury_management/edit_account.html -->
+{% extends 'treasury_management/base.html' %}
+{% load humanize %}
+
+{% block title %}تعديل الحساب - {{ account.name }}{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'treasury_management:accounts_list' %}">الحسابات المالية</a></li>
+<li class="breadcrumb-item active">تعديل: {{ account.name }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0" style="border-radius: 20px; overflow: hidden;">
+            <div class="card-header text-white py-4" style="background: linear-gradient(135deg, #28a745, #218838);">
+                <h4 class="mb-1"><i class="fas fa-edit ms-2"></i> تعديل الحساب المالي</h4>
+                <p class="mb-0 opacity-75">{{ account.code }} — {{ account.name }}</p>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">اسم الحساب <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" value="{{ account.name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">كود الحساب</label>
+                            <input type="text" class="form-control" value="{{ account.code }}" disabled>
+                            <div class="form-text">لا يمكن تعديل كود الحساب بعد إنشائه</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">التصنيف <span class="text-danger">*</span></label>
+                            <select name="category" class="form-select" required>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}" {% if category.id == account.category_id %}selected{% endif %}>
+                                    {{ category.code }} - {{ category.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">الرصيد الحالي</label>
+                            <input type="text" class="form-control" value="{{ account.current_balance|floatformat:2|intcomma }}" disabled>
+                            <div class="form-text">يتغير الرصيد تلقائياً من خلال العمليات المالية المعتمدة</div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold">الوصف</label>
+                            <textarea name="description" class="form-control" rows="3">{{ account.description }}</textarea>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="is_active" id="is_active" {% if account.is_active %}checked{% endif %}>
+                                <label class="form-check-label fw-bold" for="is_active">حساب نشط</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-light d-flex justify-content-between p-3">
+                    <a href="{% url 'treasury_management:accounts_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-right ms-1"></i> إلغاء
+                    </a>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'treasury_management:account_statement' account.id %}" class="btn btn-outline-info">
+                            <i class="fas fa-file-invoice ms-1"></i> كشف الحساب
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save ms-1"></i> حفظ التعديلات
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

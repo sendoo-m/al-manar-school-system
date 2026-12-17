@@ -7,6 +7,7 @@ from django.urls import reverse
 import datetime
 import json
 import logging
+from django.utils.translation import gettext, gettext_lazy as _
 
 
 # Ensure a module-level logger is available for safe logging calls
@@ -63,34 +64,34 @@ def get_client_ip(request):
 # نموذج إعدادات النظام العامة - مُصحح
 class SystemSettings(models.Model):
     # معلومات المدرسة الأساسية
-    school_name = models.CharField(max_length=200, default="مدرسة المنار", verbose_name="اسم المدرسة")
-    school_name_en = models.CharField(max_length=200, default="Al-Manar School", verbose_name="اسم المدرسة بالإنجليزية")
-    school_logo = models.ImageField(upload_to='school_settings/logos/', null=True, blank=True, verbose_name="شعار المدرسة")
-    school_stamp = models.ImageField(upload_to='school_settings/stamps/', null=True, blank=True, verbose_name="ختم المدرسة")
+    school_name = models.CharField(max_length=200, default="اسم المدرسة", verbose_name=_("اسم المدرسة"))
+    school_name_en = models.CharField(max_length=200, default="School Name", verbose_name=_("اسم المدرسة بالإنجليزية"))
+    school_logo = models.ImageField(upload_to='school_settings/logos/', null=True, blank=True, verbose_name=_("شعار المدرسة"))
+    school_stamp = models.ImageField(upload_to='school_settings/stamps/', null=True, blank=True, verbose_name=_("ختم المدرسة"))
     
     # معلومات الاتصال
-    school_address = models.TextField(default="", blank=True, verbose_name="عنوان المدرسة")
-    school_phone = models.CharField(max_length=20, default="", blank=True, verbose_name="هاتف المدرسة")
-    school_fax = models.CharField(max_length=20, blank=True, verbose_name="فاكس المدرسة")
-    school_email = models.EmailField(default="", blank=True, verbose_name="بريد إلكتروني")
-    school_website = models.URLField(blank=True, verbose_name="موقع المدرسة")
+    school_address = models.TextField(default="", blank=True, verbose_name=_("عنوان المدرسة"))
+    school_phone = models.CharField(max_length=20, default="", blank=True, verbose_name=_("هاتف المدرسة"))
+    school_fax = models.CharField(max_length=20, blank=True, verbose_name=_("فاكس المدرسة"))
+    school_email = models.EmailField(default="", blank=True, verbose_name=_("بريد إلكتروني"))
+    school_website = models.URLField(blank=True, verbose_name=_("موقع المدرسة"))
     
     # العملة والإعدادات المالية
-    currency_symbol = models.CharField(max_length=10, default="ج.م", verbose_name="رمز العملة")
-    currency_name = models.CharField(max_length=50, default="جنيه مصري", verbose_name="اسم العملة")
+    currency_symbol = models.CharField(max_length=10, default="ج.م", verbose_name=_("رمز العملة"))
+    currency_name = models.CharField(max_length=50, default="جنيه مصري", verbose_name=_("اسم العملة"))
     
     # إعدادات الأقساط
-    default_installments_count = models.IntegerField(default=4, verbose_name="عدد الأقساط الافتراضي")
-    late_payment_penalty_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0, verbose_name="نسبة غرامة التأخير %")
-    grace_period_days = models.IntegerField(default=7, verbose_name="فترة السماح (أيام)")
+    default_installments_count = models.IntegerField(default=4, verbose_name=_("عدد الأقساط الافتراضي"))
+    late_payment_penalty_rate = models.DecimalField(max_digits=5, decimal_places=2, default=0, verbose_name=_("نسبة غرامة التأخير %"))
+    grace_period_days = models.IntegerField(default=7, verbose_name=_("فترة السماح (أيام)"))
     
     # إعدادات النظام
-    system_language = models.CharField(max_length=10, choices=[('ar', 'العربية'), ('en', 'English')], default='ar', verbose_name="لغة النظام")
-    max_students_per_classroom = models.IntegerField(default=30, verbose_name="الحد الأقصى للطلاب بالفصل")
+    system_language = models.CharField(max_length=10, choices=[('ar', _('العربية')), ('en', 'English')], default='ar', verbose_name=_("لغة النظام"))
+    max_students_per_classroom = models.IntegerField(default=30, verbose_name=_("الحد الأقصى للطلاب بالفصل"))
     
     # معلومات إضافية للإيصالات
-    receipt_footer_text = models.TextField(default="شكراً لكم على ثقتكم بنا", verbose_name="نص تذييل الإيصالات")
-    receipt_terms = models.TextField(blank=True, verbose_name="شروط وأحكام الإيصالات")
+    receipt_footer_text = models.TextField(default="شكراً لكم على ثقتكم بنا", verbose_name=_("نص تذييل الإيصالات"))
+    receipt_terms = models.TextField(blank=True, verbose_name=_("شروط وأحكام الإيصالات"))
     
     # تواريخ التحديث - مُصحح
     created_date = models.DateTimeField(auto_now_add=True)
@@ -100,15 +101,15 @@ class SystemSettings(models.Model):
         on_delete=models.SET_NULL,  # تغيير من CASCADE إلى SET_NULL
         null=True,  # السماح بالقيمة الفارغة
         blank=True,  # السماح بالفراغ في النماذج
-        verbose_name="محدث بواسطة"
+        verbose_name=_("محدث بواسطة")
     )
     
     class Meta:
-        verbose_name = "إعدادات النظام"
-        verbose_name_plural = "إعدادات النظام"
+        verbose_name = _("إعدادات النظام")
+        verbose_name_plural = _("إعدادات النظام")
     
     def __str__(self):
-        return f"إعدادات {self.school_name}"
+        return gettext("إعدادات %(name)s") % {"name": self.school_name}
     
     @classmethod
     def get_current_settings(cls):
@@ -118,11 +119,11 @@ class SystemSettings(models.Model):
             if not settings_obj:
                 # إنشاء إعدادات افتراضية
                 settings_obj = cls.objects.create(
-                    school_name="مدرسة المنار",
-                    school_name_en="Al-Manar School",
+                    school_name="اسم المدرسة",
+                    school_name_en="School Name",
                     school_address="العنوان غير محدد",
                     school_phone="غير محدد",
-                    school_email="info@almanar.edu",
+                    school_email="",
                     currency_symbol="ج.م",
                     currency_name="جنيه مصري",
                     updated_by=None  # لا يوجد مستخدم عند الإنشاء الأول
@@ -132,11 +133,11 @@ class SystemSettings(models.Model):
             print(f"خطأ في الحصول على الإعدادات: {e}")
             # إنشاء إعدادات افتراضية حتى لو حدث خطأ
             return cls(
-                school_name="مدرسة المنار",
-                school_name_en="Al-Manar School",
+                school_name="اسم المدرسة",
+                school_name_en="School Name",
                 school_address="العنوان غير محدد",
                 school_phone="غير محدد",
-                school_email="info@almanar.edu",
+                school_email="",
                 currency_symbol="ج.م",
                 currency_name="جنيه مصري"
             )
@@ -145,24 +146,24 @@ class SystemSettings(models.Model):
 # في school_settings/models.py - إضافة في نموذج AcademicYear
 
 class AcademicYear(models.Model):
-    name = models.CharField(max_length=20, verbose_name="العام الدراسي", help_text="مثال: 2024-2025")
-    start_date = models.DateField(verbose_name="تاريخ البداية")
-    end_date = models.DateField(verbose_name="تاريخ النهاية")
-    is_current = models.BooleanField(default=False, verbose_name="العام الحالي")
-    is_active = models.BooleanField(default=True, verbose_name="نشط")
+    name = models.CharField(max_length=20, verbose_name=_("العام الدراسي"), help_text=_("مثال: 2024-2025"))
+    start_date = models.DateField(verbose_name=_("تاريخ البداية"))
+    end_date = models.DateField(verbose_name=_("تاريخ النهاية"))
+    is_current = models.BooleanField(default=False, verbose_name=_("العام الحالي"))
+    is_active = models.BooleanField(default=True, verbose_name=_("نشط"))
     
     # إعدادات الفصول الدراسية
-    first_term_start = models.DateField(verbose_name="بداية الفصل الأول")
-    first_term_end = models.DateField(verbose_name="نهاية الفصل الأول")
-    second_term_start = models.DateField(verbose_name="بداية الفصل الثاني")
-    second_term_end = models.DateField(verbose_name="نهاية الفصل الثاني")
+    first_term_start = models.DateField(verbose_name=_("بداية الفصل الأول"))
+    first_term_end = models.DateField(verbose_name=_("نهاية الفصل الأول"))
+    second_term_start = models.DateField(verbose_name=_("بداية الفصل الثاني"))
+    second_term_end = models.DateField(verbose_name=_("نهاية الفصل الثاني"))
     
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
     
     class Meta:
-        verbose_name = "العام الدراسي"
-        verbose_name_plural = "الأعوام الدراسية"
+        verbose_name = _("العام الدراسي")
+        verbose_name_plural = _("الأعوام الدراسية")
         ordering = ['-start_date']
     
     def __str__(self):
@@ -346,17 +347,17 @@ class AcademicYear(models.Model):
 
 # نموذج المراحل التعليمية (ابتدائي، إعدادي، ثانوي)
 class EducationLevel(models.Model):
-    name = models.CharField(max_length=50, verbose_name="المرحلة التعليمية")
-    name_en = models.CharField(max_length=50, blank=True, verbose_name="المرحلة بالإنجليزية")
-    description = models.TextField(blank=True, verbose_name="وصف المرحلة")
-    min_age = models.IntegerField(verbose_name="العمر الأدنى")
-    max_age = models.IntegerField(verbose_name="العمر الأقصى")
-    order = models.PositiveIntegerField(verbose_name="ترتيب العرض", help_text="لترتيب المراحل في القوائم")
-    is_active = models.BooleanField(default=True, verbose_name="نشط")
+    name = models.CharField(max_length=50, verbose_name=_("المرحلة التعليمية"))
+    name_en = models.CharField(max_length=50, blank=True, verbose_name=_("المرحلة بالإنجليزية"))
+    description = models.TextField(blank=True, verbose_name=_("وصف المرحلة"))
+    min_age = models.IntegerField(verbose_name=_("العمر الأدنى"))
+    max_age = models.IntegerField(verbose_name=_("العمر الأقصى"))
+    order = models.PositiveIntegerField(verbose_name=_("ترتيب العرض"), help_text=_("لترتيب المراحل في القوائم"))
+    is_active = models.BooleanField(default=True, verbose_name=_("نشط"))
     
     class Meta:
-        verbose_name = "المرحلة التعليمية"
-        verbose_name_plural = "المراحل التعليمية"
+        verbose_name = _("المرحلة التعليمية")
+        verbose_name_plural = _("المراحل التعليمية")
         ordering = ['order']
     
     def __str__(self):
@@ -365,17 +366,17 @@ class EducationLevel(models.Model):
 
 # نموذج الصفوف الدراسية
 class GradeLevel(models.Model):
-    education_level = models.ForeignKey(EducationLevel, on_delete=models.CASCADE, verbose_name="المرحلة التعليمية")
-    name = models.CharField(max_length=50, verbose_name="اسم الصف")
-    name_en = models.CharField(max_length=50, blank=True, verbose_name="اسم الصف بالإنجليزية")
-    grade_number = models.IntegerField(verbose_name="رقم الصف", help_text="مثال: 1 للصف الأول")
-    typical_age = models.IntegerField(verbose_name="العمر المعتاد")
-    order = models.PositiveIntegerField(verbose_name="ترتيب العرض")
-    is_active = models.BooleanField(default=True, verbose_name="نشط")
+    education_level = models.ForeignKey(EducationLevel, on_delete=models.CASCADE, verbose_name=_("المرحلة التعليمية"))
+    name = models.CharField(max_length=50, verbose_name=_("اسم الصف"))
+    name_en = models.CharField(max_length=50, blank=True, verbose_name=_("اسم الصف بالإنجليزية"))
+    grade_number = models.IntegerField(verbose_name=_("رقم الصف"), help_text=_("مثال: 1 للصف الأول"))
+    typical_age = models.IntegerField(verbose_name=_("العمر المعتاد"))
+    order = models.PositiveIntegerField(verbose_name=_("ترتيب العرض"))
+    is_active = models.BooleanField(default=True, verbose_name=_("نشط"))
     
     class Meta:
-        verbose_name = "الصف الدراسي"
-        verbose_name_plural = "الصفوف الدراسية"
+        verbose_name = _("الصف الدراسي")
+        verbose_name_plural = _("الصفوف الدراسية")
         ordering = ['education_level__order', 'order']
         unique_together = ['education_level', 'grade_number']
     
@@ -386,43 +387,43 @@ class GradeLevel(models.Model):
 # نموذج إعدادات المصاريف المدرسية
 class SchoolFeesSettings(models.Model):
     FEE_TYPE_CHOICES = (
-        ('TUITION', 'مصروفات دراسية'),
-        ('BOOKS', 'مصروفات كتب'),
-        ('UNIFORMS', 'مصروفات ملابس'),
-        ('TRANSPORT', 'مصروفات نقل'),
-        ('MEALS', 'مصروفات وجبات'),
-        ('ACTIVITIES', 'مصروفات أنشطة'),
-        ('REGISTRATION', 'رسوم تسجيل'),
-        ('OTHER', 'مصروفات أخرى'),
+        ('TUITION', _('مصروفات دراسية')),
+        ('BOOKS', _('مصروفات كتب')),
+        ('UNIFORMS', _('مصروفات ملابس')),
+        ('TRANSPORT', _('مصروفات نقل')),
+        ('MEALS', _('مصروفات وجبات')),
+        ('ACTIVITIES', _('مصروفات أنشطة')),
+        ('REGISTRATION', _('رسوم تسجيل')),
+        ('OTHER', _('مصروفات أخرى')),
     )
     
-    academic_year = models.ForeignKey(AcademicYear, on_delete=models.CASCADE, verbose_name="العام الدراسي")
-    grade_level = models.ForeignKey(GradeLevel, on_delete=models.CASCADE, verbose_name="الصف الدراسي")
+    academic_year = models.ForeignKey(AcademicYear, on_delete=models.CASCADE, verbose_name=_("العام الدراسي"))
+    grade_level = models.ForeignKey(GradeLevel, on_delete=models.CASCADE, verbose_name=_("الصف الدراسي"))
     
     # أنواع المصروفات
-    fee_type = models.CharField(max_length=20, choices=FEE_TYPE_CHOICES, verbose_name="نوع المصروفات")
-    fee_name = models.CharField(max_length=100, verbose_name="اسم المصروفات")
+    fee_type = models.CharField(max_length=20, choices=FEE_TYPE_CHOICES, verbose_name=_("نوع المصروفات"))
+    fee_name = models.CharField(max_length=100, verbose_name=_("اسم المصروفات"))
     
     # المبالغ
-    total_amount = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="المبلغ الإجمالي")
+    total_amount = models.DecimalField(max_digits=10, decimal_places=2, verbose_name=_("المبلغ الإجمالي"))
     installments_count = models.IntegerField(default=4, validators=[MinValueValidator(1), MaxValueValidator(12)], 
-                                           verbose_name="عدد الأقساط")
-    installment_amount = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="مبلغ القسط")
+                                           verbose_name=_("عدد الأقساط"))
+    installment_amount = models.DecimalField(max_digits=10, decimal_places=2, verbose_name=_("مبلغ القسط"))
     
     # تواريخ الاستحقاق
-    first_installment_due_date = models.DateField(verbose_name="تاريخ استحقاق القسط الأول")
-    installment_interval_days = models.IntegerField(default=30, verbose_name="فترة بين الأقساط (أيام)")
+    first_installment_due_date = models.DateField(verbose_name=_("تاريخ استحقاق القسط الأول"))
+    installment_interval_days = models.IntegerField(default=30, verbose_name=_("فترة بين الأقساط (أيام)"))
     
     # إعدادات إضافية
-    is_mandatory = models.BooleanField(default=True, verbose_name="إجباري")
-    is_active = models.BooleanField(default=True, verbose_name="نشط")
+    is_mandatory = models.BooleanField(default=True, verbose_name=_("إجباري"))
+    is_active = models.BooleanField(default=True, verbose_name=_("نشط"))
     
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
     
     class Meta:
-        verbose_name = "إعدادات المصروفات"
-        verbose_name_plural = "إعدادات المصروفات"
+        verbose_name = _("إعدادات المصروفات")
+        verbose_name_plural = _("إعدادات المصروفات")
         unique_together = ['academic_year', 'grade_level', 'fee_type']
     
     def __str__(self):
@@ -443,50 +444,50 @@ class DiscountSettings(models.Model):
     """إعدادات الخصومات العامة"""
 
     DISCOUNT_TYPE_CHOICES = (
-        ('PERCENTAGE', 'نسبة مئوية'),
-        ('FIXED_AMOUNT', 'مبلغ ثابت'),
+        ('PERCENTAGE', _('نسبة مئوية')),
+        ('FIXED_AMOUNT', _('مبلغ ثابت')),
     )
 
     DISCOUNT_CATEGORY_CHOICES = (
-        ('SIBLING', 'خصم الأشقاء'),
-        ('FINANCIAL_HARDSHIP', 'خصم الحالة المالية'),
-        ('ACADEMIC_EXCELLENCE', 'خصم التفوق الأكاديمي'),
-        ('STAFF_CHILDREN', 'خصم أبناء الموظفين'),
-        ('EARLY_PAYMENT', 'خصم الدفع المبكر'),
-        ('LOYALTY', 'خصم الولاء'),
-        ('OTHER', 'خصومات أخرى'),
+        ('SIBLING', _('خصم الأشقاء')),
+        ('FINANCIAL_HARDSHIP', _('خصم الحالة المالية')),
+        ('ACADEMIC_EXCELLENCE', _('خصم التفوق الأكاديمي')),
+        ('STAFF_CHILDREN', _('خصم أبناء الموظفين')),
+        ('EARLY_PAYMENT', _('خصم الدفع المبكر')),
+        ('LOYALTY', _('خصم الولاء')),
+        ('OTHER', _('خصومات أخرى')),
     )
 
     DISCOUNT_SCOPE_CHOICES = (
-        ('TOTAL_FEES', 'على إجمالي مصروفات الطالب'),
-        ('PER_INSTALLMENT', 'على كل قسط'),
-        ('FEE_TYPE_TOTAL', 'على إجمالي نوع مصروف معين'),
+        ('TOTAL_FEES', _('على إجمالي مصروفات الطالب')),
+        ('PER_INSTALLMENT', _('على كل قسط')),
+        ('FEE_TYPE_TOTAL', _('على إجمالي نوع مصروف معين')),
     )
 
     # البيانات الأساسية
     name = models.CharField(
         max_length=100,
-        verbose_name="اسم الخصم"
+        verbose_name=_("اسم الخصم")
     )
 
     category = models.CharField(
         max_length=30,
         choices=DISCOUNT_CATEGORY_CHOICES,
-        verbose_name="فئة الخصم"
+        verbose_name=_("فئة الخصم")
     )
 
     discount_type = models.CharField(
         max_length=20,
         choices=DISCOUNT_TYPE_CHOICES,
-        verbose_name="نوع الخصم"
+        verbose_name=_("نوع الخصم")
     )
 
     application_scope = models.CharField(
         max_length=20,
         choices=DISCOUNT_SCOPE_CHOICES,
         default='PER_INSTALLMENT',
-        verbose_name="نطاق تطبيق الخصم",
-        help_text="حدد هل الخصم يطبق على إجمالي المصروفات أم على كل قسط أم على نوع مصروف معين"
+        verbose_name=_("نطاق تطبيق الخصم"),
+        help_text=_("حدد هل الخصم يطبق على إجمالي المصروفات أم على كل قسط أم على نوع مصروف معين")
     )
 
     # قيمة الخصم
@@ -496,7 +497,7 @@ class DiscountSettings(models.Model):
         null=True,
         blank=True,
         validators=[MinValueValidator(0), MaxValueValidator(100)],
-        verbose_name="النسبة المئوية"
+        verbose_name=_("النسبة المئوية")
     )
 
     fixed_amount = models.DecimalField(
@@ -505,21 +506,21 @@ class DiscountSettings(models.Model):
         null=True,
         blank=True,
         validators=[MinValueValidator(0)],
-        verbose_name="المبلغ الثابت"
+        verbose_name=_("المبلغ الثابت")
     )
 
     # شروط التطبيق
     applicable_to_grades = models.ManyToManyField(
         GradeLevel,
         blank=True,
-        verbose_name="الصفوف المطبق عليها"
+        verbose_name=_("الصفوف المطبق عليها")
     )
 
     applicable_to_fee_types = models.CharField(
         max_length=200,
         blank=True,
-        verbose_name="أنواع المصروفات المطبق عليها",
-        help_text="اكتب أنواع المصروفات مفصولة بفواصل مثل: TUITION,BOOKS,TRANSPORT"
+        verbose_name=_("أنواع المصروفات المطبق عليها"),
+        help_text=_("اكتب أنواع المصروفات مفصولة بفواصل مثل: TUITION,BOOKS,TRANSPORT")
     )
 
     # حدود التطبيق
@@ -529,7 +530,7 @@ class DiscountSettings(models.Model):
         null=True,
         blank=True,
         validators=[MinValueValidator(0)],
-        verbose_name="الحد الأقصى لمبلغ الخصم"
+        verbose_name=_("الحد الأقصى لمبلغ الخصم")
     )
 
     min_payment_amount = models.DecimalField(
@@ -538,47 +539,47 @@ class DiscountSettings(models.Model):
         null=True,
         blank=True,
         validators=[MinValueValidator(0)],
-        verbose_name="الحد الأدنى للمبلغ لتطبيق الخصم"
+        verbose_name=_("الحد الأدنى للمبلغ لتطبيق الخصم")
     )
 
     # تواريخ الصلاحية
     valid_from_date = models.DateField(
-        verbose_name="صالح من تاريخ"
+        verbose_name=_("صالح من تاريخ")
     )
 
     valid_to_date = models.DateField(
-        verbose_name="صالح حتى تاريخ"
+        verbose_name=_("صالح حتى تاريخ")
     )
 
     # إعدادات إضافية
     is_active = models.BooleanField(
         default=True,
-        verbose_name="نشط"
+        verbose_name=_("نشط")
     )
 
     requires_approval = models.BooleanField(
         default=False,
-        verbose_name="يتطلب موافقة"
+        verbose_name=_("يتطلب موافقة")
     )
 
     description = models.TextField(
         blank=True,
-        verbose_name="وصف الخصم"
+        verbose_name=_("وصف الخصم")
     )
 
     created_date = models.DateTimeField(
         auto_now_add=True,
-        verbose_name="تاريخ الإنشاء"
+        verbose_name=_("تاريخ الإنشاء")
     )
 
     updated_date = models.DateTimeField(
         auto_now=True,
-        verbose_name="تاريخ التحديث"
+        verbose_name=_("تاريخ التحديث")
     )
 
     class Meta:
-        verbose_name = "إعدادات الخصم"
-        verbose_name_plural = "إعدادات الخصومات"
+        verbose_name = _("إعدادات الخصم")
+        verbose_name_plural = _("إعدادات الخصومات")
         ordering = ['category', 'name']
 
     def __str__(self):
@@ -648,47 +649,47 @@ class StudentDiscount(models.Model):
     """تطبيق خصم معين على طالب معين"""
 
     STATUS_CHOICES = (
-        ('PENDING', 'في الانتظار'),
-        ('APPROVED', 'موافق عليه'),
-        ('REJECTED', 'مرفوض'),
-        ('EXPIRED', 'منتهي الصلاحية'),
+        ('PENDING', _('في الانتظار')),
+        ('APPROVED', _('موافق عليه')),
+        ('REJECTED', _('مرفوض')),
+        ('EXPIRED', _('منتهي الصلاحية')),
     )
 
     student = models.ForeignKey(
         'students.Student',
         on_delete=models.CASCADE,
-        verbose_name="الطالب"
+        verbose_name=_("الطالب")
     )
 
     discount_setting = models.ForeignKey(
         DiscountSettings,
         on_delete=models.CASCADE,
-        verbose_name="إعدادات الخصم"
+        verbose_name=_("إعدادات الخصم")
     )
 
     academic_year = models.ForeignKey(
         AcademicYear,
         on_delete=models.CASCADE,
-        verbose_name="العام الدراسي"
+        verbose_name=_("العام الدراسي")
     )
 
     # تفاصيل التطبيق المالي
     original_amount = models.DecimalField(
         max_digits=10,
         decimal_places=2,
-        verbose_name="المبلغ الأصلي"
+        verbose_name=_("المبلغ الأصلي")
     )
 
     applied_amount = models.DecimalField(
         max_digits=10,
         decimal_places=2,
-        verbose_name="مبلغ الخصم المطبق"
+        verbose_name=_("مبلغ الخصم المطبق")
     )
 
     final_amount = models.DecimalField(
         max_digits=10,
         decimal_places=2,
-        verbose_name="المبلغ النهائي"
+        verbose_name=_("المبلغ النهائي")
     )
 
     # نطاق التطبيق وقت الخصم
@@ -696,13 +697,13 @@ class StudentDiscount(models.Model):
         max_length=20,
         choices=DiscountSettings.DISCOUNT_SCOPE_CHOICES,
         default='PER_INSTALLMENT',
-        verbose_name="نطاق التطبيق وقت الخصم"
+        verbose_name=_("نطاق التطبيق وقت الخصم")
     )
 
     fee_type = models.CharField(
         max_length=20,
         blank=True,
-        verbose_name="نوع المصروف المطبق عليه"
+        verbose_name=_("نوع المصروف المطبق عليه")
     )
 
     tuition = models.ForeignKey(
@@ -711,7 +712,7 @@ class StudentDiscount(models.Model):
         null=True,
         blank=True,
         related_name='student_discounts',
-        verbose_name="القسط المرتبط"
+        verbose_name=_("القسط المرتبط")
     )
 
     # حالة الموافقة
@@ -719,7 +720,7 @@ class StudentDiscount(models.Model):
         max_length=10,
         choices=STATUS_CHOICES,
         default='PENDING',
-        verbose_name="الحالة"
+        verbose_name=_("الحالة")
     )
 
     approved_by = models.ForeignKey(
@@ -728,45 +729,45 @@ class StudentDiscount(models.Model):
         null=True,
         blank=True,
         related_name='approved_discounts',
-        verbose_name="موافق عليه بواسطة"
+        verbose_name=_("موافق عليه بواسطة")
     )
 
     approval_date = models.DateTimeField(
         null=True,
         blank=True,
-        verbose_name="تاريخ الموافقة"
+        verbose_name=_("تاريخ الموافقة")
     )
 
     # ملاحظات
     application_reason = models.TextField(
-        verbose_name="سبب التقدم للخصم"
+        verbose_name=_("سبب التقدم للخصم")
     )
 
     admin_notes = models.TextField(
         blank=True,
-        verbose_name="ملاحظات الإدارة"
+        verbose_name=_("ملاحظات الإدارة")
     )
 
     created_date = models.DateTimeField(
         auto_now_add=True,
-        verbose_name="تاريخ الإنشاء"
+        verbose_name=_("تاريخ الإنشاء")
     )
 
     updated_date = models.DateTimeField(
         auto_now=True,
-        verbose_name="تاريخ التحديث"
+        verbose_name=_("تاريخ التحديث")
     )
 
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='created_discounts',
-        verbose_name="منشأ بواسطة"
+        verbose_name=_("منشأ بواسطة")
     )
 
     class Meta:
-        verbose_name = "خصم الطالب"
-        verbose_name_plural = "خصومات الطلاب"
+        verbose_name = _("خصم الطالب")
+        verbose_name_plural = _("خصومات الطلاب")
         unique_together = ['student', 'discount_setting', 'academic_year']
         ordering = ['-created_date']
 
@@ -844,35 +845,35 @@ class StudentDiscount(models.Model):
 class SystemRole(models.Model):
     ROLE_CHOICES = (
         # الأدوار الأساسية
-        ('SYSTEM_ADMIN', 'مدير النظام'),
-        ('SCHOOL_MANAGER', 'مدير المدرسة'),
-        ('ACCOUNTANT', 'موظف الحسابات'),
-        ('STUDENT_AFFAIRS', 'موظف شؤون الطلاب'),
+        ('SYSTEM_ADMIN', _('مدير النظام')),
+        ('SCHOOL_MANAGER', _('مدير المدرسة')),
+        ('ACCOUNTANT', _('موظف الحسابات')),
+        ('STUDENT_AFFAIRS', _('موظف شؤون الطلاب')),
 
         
         # ✅ إضافة أدوار الخزينة
-        ('TREASURY_ADMIN', 'مدير الخزينة العام'),
-        ('TREASURY_MANAGER', 'مدير الخزينة'),
-        ('TREASURY_ACCOUNTANT', 'محاسب الخزينة'),
-        ('TREASURY_CASHIER', 'أمين الخزينة'),
-        ('TREASURY_VIEWER', 'مراجع الخزينة'),
+        ('TREASURY_ADMIN', _('مدير الخزينة العام')),
+        ('TREASURY_MANAGER', _('مدير الخزينة')),
+        ('TREASURY_ACCOUNTANT', _('محاسب الخزينة')),
+        ('TREASURY_CASHIER', _('أمين الخزينة')),
+        ('TREASURY_VIEWER', _('مراجع الخزينة')),
         
         # ✅ إضافة أدوار المخازن
-        ('BOOKS_INVENTORY', 'موظف مخزن الكتب'),
-        ('UNIFORMS_INVENTORY', 'موظف مخزن الملابس'),
-        ('INVENTORY_MANAGER', 'مدير المخازن'),
+        ('BOOKS_INVENTORY', _('موظف مخزن الكتب')),
+        ('UNIFORMS_INVENTORY', _('موظف مخزن الملابس')),
+        ('INVENTORY_MANAGER', _('مدير المخازن')),
     )
     
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='system_role')
     role = models.CharField(max_length=25, choices=ROLE_CHOICES)  # زيادة طول الحقل
     is_active = models.BooleanField(default=True)
-    permissions = models.TextField(blank=True, verbose_name="صلاحيات إضافية", 
-                                 help_text="JSON format للصلاحيات الخاصة")
+    permissions = models.TextField(blank=True, verbose_name=_("صلاحيات إضافية"), 
+                                 help_text=_("JSON format للصلاحيات الخاصة"))
     created_date = models.DateTimeField(auto_now_add=True)
     
     class Meta:
-        verbose_name = "دور المستخدم"
-        verbose_name_plural = "أدوار المستخدمين"
+        verbose_name = _("دور المستخدم")
+        verbose_name_plural = _("أدوار المستخدمين")
     
     def __str__(self):
         return f"{self.user.username} - {self.get_role_display()}"
@@ -924,38 +925,38 @@ class SystemRole(models.Model):
 # نموذج إعدادات التنبيهات والإشعارات
 class NotificationSettings(models.Model):
     NOTIFICATION_TYPES = (
-        ('EMAIL', 'بريد إلكتروني'),
-        ('SMS', 'رسائل نصية'),
-        ('SYSTEM', 'إشعارات النظام'),
+        ('EMAIL', _('بريد إلكتروني')),
+        ('SMS', _('رسائل نصية')),
+        ('SYSTEM', _('إشعارات النظام')),
     )
     
     # إعدادات تنبيهات الأقساط
-    payment_due_notification_days = models.IntegerField(default=7, verbose_name="تنبيه قبل موعد الاستحقاق (أيام)")
-    overdue_payment_notification = models.BooleanField(default=True, verbose_name="تنبيه المتأخرات")
+    payment_due_notification_days = models.IntegerField(default=7, verbose_name=_("تنبيه قبل موعد الاستحقاق (أيام)"))
+    overdue_payment_notification = models.BooleanField(default=True, verbose_name=_("تنبيه المتأخرات"))
     
     # إعدادات التنبيهات العامة
-    low_balance_notification = models.BooleanField(default=True, verbose_name="تنبيه الرصيد المنخفض")
-    new_student_registration_notification = models.BooleanField(default=True, verbose_name="تنبيه تسجيل طالب جديد")
+    low_balance_notification = models.BooleanField(default=True, verbose_name=_("تنبيه الرصيد المنخفض"))
+    new_student_registration_notification = models.BooleanField(default=True, verbose_name=_("تنبيه تسجيل طالب جديد"))
     
     # وسائل التنبيه
-    notification_method = models.CharField(max_length=10, choices=NOTIFICATION_TYPES, default='SYSTEM', verbose_name="وسيلة التنبيه")
+    notification_method = models.CharField(max_length=10, choices=NOTIFICATION_TYPES, default='SYSTEM', verbose_name=_("وسيلة التنبيه"))
     
     # إعدادات البريد الإلكتروني
-    email_host = models.CharField(max_length=100, blank=True, verbose_name="خادم البريد")
-    email_port = models.IntegerField(default=587, verbose_name="منفذ البريد")
-    email_username = models.CharField(max_length=100, blank=True, verbose_name="اسم المستخدم")
-    email_password = models.CharField(max_length=100, blank=True, verbose_name="كلمة المرور")
-    email_use_tls = models.BooleanField(default=True, verbose_name="استخدام TLS")
+    email_host = models.CharField(max_length=100, blank=True, verbose_name=_("خادم البريد"))
+    email_port = models.IntegerField(default=587, verbose_name=_("منفذ البريد"))
+    email_username = models.CharField(max_length=100, blank=True, verbose_name=_("اسم المستخدم"))
+    email_password = models.CharField(max_length=100, blank=True, verbose_name=_("كلمة المرور"))
+    email_use_tls = models.BooleanField(default=True, verbose_name=_("استخدام TLS"))
     
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
     
     class Meta:
-        verbose_name = "إعدادات التنبيهات"
-        verbose_name_plural = "إعدادات التنبيهات"
+        verbose_name = _("إعدادات التنبيهات")
+        verbose_name_plural = _("إعدادات التنبيهات")
     
     def __str__(self):
-        return "إعدادات التنبيهات"
+        return gettext("إعدادات التنبيهات")
     
     @classmethod
     def get_current_settings(cls):
@@ -970,30 +971,30 @@ class ReportSettings(models.Model):
         max_length=10, 
         choices=[('PDF', 'PDF'), ('EXCEL', 'Excel'), ('CSV', 'CSV')], 
         default='PDF', 
-        verbose_name="تنسيق التصدير الافتراضي"
+        verbose_name=_("تنسيق التصدير الافتراضي")
     )
     
     # إعدادات عرض التقارير
-    reports_per_page = models.IntegerField(default=50, verbose_name="عدد السجلات لكل صفحة")
-    include_school_logo_in_reports = models.BooleanField(default=True, verbose_name="تضمين شعار المدرسة في التقارير")
+    reports_per_page = models.IntegerField(default=50, verbose_name=_("عدد السجلات لكل صفحة"))
+    include_school_logo_in_reports = models.BooleanField(default=True, verbose_name=_("تضمين شعار المدرسة في التقارير"))
     
     # إعدادات التقارير المالية
-    financial_reports_show_details = models.BooleanField(default=True, verbose_name="إظهار التفاصيل في التقارير المالية")
-    group_payments_by_month = models.BooleanField(default=True, verbose_name="تجميع المدفوعات حسب الشهر")
+    financial_reports_show_details = models.BooleanField(default=True, verbose_name=_("إظهار التفاصيل في التقارير المالية"))
+    group_payments_by_month = models.BooleanField(default=True, verbose_name=_("تجميع المدفوعات حسب الشهر"))
     
     # إعدادات تقارير الطلاب
-    student_reports_include_photo = models.BooleanField(default=False, verbose_name="تضمين صور الطلاب")
-    show_parent_contact_info = models.BooleanField(default=True, verbose_name="إظهار معلومات اتصال ولي الأمر")
+    student_reports_include_photo = models.BooleanField(default=False, verbose_name=_("تضمين صور الطلاب"))
+    show_parent_contact_info = models.BooleanField(default=True, verbose_name=_("إظهار معلومات اتصال ولي الأمر"))
     
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
     
     class Meta:
-        verbose_name = "إعدادات التقارير"
-        verbose_name_plural = "إعدادات التقارير"
+        verbose_name = _("إعدادات التقارير")
+        verbose_name_plural = _("إعدادات التقارير")
     
     def __str__(self):
-        return "إعدادات التقارير"
+        return gettext("إعدادات التقارير")
     
     @classmethod
     def get_current_settings(cls):
@@ -1004,30 +1005,30 @@ class ReportSettings(models.Model):
 # نموذج إعدادات الأمان
 class SecuritySettings(models.Model):
     # إعدادات كلمة المرور
-    min_password_length = models.IntegerField(default=8, verbose_name="الحد الأدنى لطول كلمة المرور")
-    require_special_characters = models.BooleanField(default=True, verbose_name="تطلب رموز خاصة")
-    require_numbers = models.BooleanField(default=True, verbose_name="تطلب أرقام")
-    password_expiry_days = models.IntegerField(default=90, verbose_name="انتهاء صلاحية كلمة المرور (أيام)")
+    min_password_length = models.IntegerField(default=8, verbose_name=_("الحد الأدنى لطول كلمة المرور"))
+    require_special_characters = models.BooleanField(default=True, verbose_name=_("تطلب رموز خاصة"))
+    require_numbers = models.BooleanField(default=True, verbose_name=_("تطلب أرقام"))
+    password_expiry_days = models.IntegerField(default=90, verbose_name=_("انتهاء صلاحية كلمة المرور (أيام)"))
     
     # إعدادات الجلسات
-    session_timeout_minutes = models.IntegerField(default=30, verbose_name="انتهاء الجلسة (دقائق)")
-    max_login_attempts = models.IntegerField(default=5, verbose_name="الحد الأقصى لمحاولات تسجيل الدخول")
-    account_lockout_duration = models.IntegerField(default=30, verbose_name="مدة قفل الحساب (دقائق)")
+    session_timeout_minutes = models.IntegerField(default=30, verbose_name=_("انتهاء الجلسة (دقائق)"))
+    max_login_attempts = models.IntegerField(default=5, verbose_name=_("الحد الأقصى لمحاولات تسجيل الدخول"))
+    account_lockout_duration = models.IntegerField(default=30, verbose_name=_("مدة قفل الحساب (دقائق)"))
     
     # إعدادات التدقيق
-    log_user_actions = models.BooleanField(default=True, verbose_name="تسجيل أنشطة المستخدمين")
-    log_financial_transactions = models.BooleanField(default=True, verbose_name="تسجيل العمليات المالية")
-    backup_frequency_days = models.IntegerField(default=7, verbose_name="تكرار النسخ الاحتياطي (أيام)")
+    log_user_actions = models.BooleanField(default=True, verbose_name=_("تسجيل أنشطة المستخدمين"))
+    log_financial_transactions = models.BooleanField(default=True, verbose_name=_("تسجيل العمليات المالية"))
+    backup_frequency_days = models.IntegerField(default=7, verbose_name=_("تكرار النسخ الاحتياطي (أيام)"))
     
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)
     
     class Meta:
-        verbose_name = "إعدادات الأمان"
-        verbose_name_plural = "إعدادات الأمان"
+        verbose_name = _("إعدادات الأمان")
+        verbose_name_plural = _("إعدادات الأمان")
     
     def __str__(self):
-        return "إعدادات الأمان"
+        return gettext("إعدادات الأمان")
     
     @classmethod
     def get_current_settings(cls):
@@ -1041,24 +1042,24 @@ class SettingsLog(models.Model):
     """سجل تغييرات الإعدادات - نسخة محسنة وآمنة"""
     
     ACTION_CHOICES = [
-        ('CREATE', 'إنشاء'),
-        ('UPDATE', 'تحديث'),
-        ('DELETE', 'حذف'),
-        ('VIEW', 'عرض'),
-        ('LOGIN', 'تسجيل دخول'),
-        ('LOGOUT', 'تسجيل خروج'),
+        ('CREATE', _('إنشاء')),
+        ('UPDATE', _('تحديث')),
+        ('DELETE', _('حذف')),
+        ('VIEW', _('عرض')),
+        ('LOGIN', _('تسجيل دخول')),
+        ('LOGOUT', _('تسجيل خروج')),
     ]
     
     SETTING_TYPES = [
-        ('ACADEMIC_YEAR', 'عام دراسي'),
-        ('EDUCATION_LEVEL', 'مرحلة تعليمية'),
-        ('GRADE_LEVEL', 'صف دراسي'),
-        ('SCHOOL_FEE', 'مصروفات مدرسية'),
-        ('DISCOUNT', 'خصم'),
-        ('SYSTEM_SETTING', 'إعداد نظام'),
-        ('USER_ROLE', 'دور مستخدم'),
-        ('SCHOOL_INFO', 'معلومات المدرسة'),
-        ('OTHER', 'أخرى'),
+        ('ACADEMIC_YEAR', _('عام دراسي')),
+        ('EDUCATION_LEVEL', _('مرحلة تعليمية')),
+        ('GRADE_LEVEL', _('صف دراسي')),
+        ('SCHOOL_FEE', _('مصروفات مدرسية')),
+        ('DISCOUNT', _('خصم')),
+        ('SYSTEM_SETTING', _('إعداد نظام')),
+        ('USER_ROLE', _('دور مستخدم')),
+        ('SCHOOL_INFO', _('معلومات المدرسة')),
+        ('OTHER', _('أخرى')),
     ]
     
     # معلومات العملية
@@ -1067,75 +1068,75 @@ class SettingsLog(models.Model):
         on_delete=models.SET_NULL,  # تغيير من CASCADE إلى SET_NULL
         null=True,  # السماح بالقيمة الفارغة
         blank=True,
-        verbose_name="المستخدم"
+        verbose_name=_("المستخدم")
     )
     
     action = models.CharField(
         max_length=20,
         choices=ACTION_CHOICES,
-        verbose_name="نوع العملية"
+        verbose_name=_("نوع العملية")
     )
     
     setting_type = models.CharField(
         max_length=50,
         choices=SETTING_TYPES,
         default='OTHER',
-        verbose_name="نوع الإعداد"
+        verbose_name=_("نوع الإعداد")
     )
     
     # تفاصيل التغيير
     object_id = models.PositiveIntegerField(
         null=True,
         blank=True,
-        verbose_name="معرف الكائن"
+        verbose_name=_("معرف الكائن")
     )
     
     object_name = models.CharField(
         max_length=200,
         blank=True,
         default='',
-        verbose_name="اسم الكائن"
+        verbose_name=_("اسم الكائن")
     )
     
     old_value = models.TextField(
         blank=True,
         default='',
-        verbose_name="القيمة السابقة"
+        verbose_name=_("القيمة السابقة")
     )
     
     new_value = models.TextField(
         blank=True,
         default='',
-        verbose_name="القيمة الجديدة"
+        verbose_name=_("القيمة الجديدة")
     )
     
     description = models.TextField(
         blank=True,
         default='',
-        verbose_name="وصف العملية"
+        verbose_name=_("وصف العملية")
     )
     
     # معلومات النظام
     timestamp = models.DateTimeField(
         auto_now_add=True,
-        verbose_name="وقت العملية"
+        verbose_name=_("وقت العملية")
     )
     
     ip_address = models.GenericIPAddressField(
         null=True,
         blank=True,
-        verbose_name="عنوان IP"
+        verbose_name=_("عنوان IP")
     )
     
     user_agent = models.TextField(
         blank=True,
         default='',
-        verbose_name="معلومات المتصفح"
+        verbose_name=_("معلومات المتصفح")
     )
     
     class Meta:
-        verbose_name = "سجل إعدادات"
-        verbose_name_plural = "سجلات الإعدادات"
+        verbose_name = _("سجل إعدادات")
+        verbose_name_plural = _("سجلات الإعدادات")
         ordering = ['-timestamp']
         indexes = [
             models.Index(fields=['user', 'timestamp']),
@@ -1146,10 +1147,10 @@ class SettingsLog(models.Model):
     
     def __str__(self):
         try:
-            username = self.user.username if self.user else 'مستخدم محذوف'
+            username = self.user.username if self.user else gettext('مستخدم محذوف')
             return f"{username} - {self.get_action_display()} - {self.get_setting_type_display()}"
         except Exception:
-            return f"سجل #{self.pk}"
+            return gettext("سجل #%(pk)s") % {"pk": self.pk}
     
     @classmethod
     def log_action(cls, user, action, setting_type, object_id=None, object_name='', 

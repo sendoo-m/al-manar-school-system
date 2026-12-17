@@ -1,0 +1,541 @@
+#
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "معلومات النظام"
+msgstr "System information"
+
+msgid "نشط"
+msgstr "Active"
+
+msgid "غير نشط"
+msgstr "Inactive"
+
+msgid "تصدير المحدد إلى CSV"
+msgstr "Export selected to CSV"
+
+msgid "حالة المخزون"
+msgstr "Stock status"
+
+msgid "نفد المخزون"
+msgstr "Out of stock"
+
+msgid "مخزون منخفض"
+msgstr "Low stock"
+
+msgid "متوفر"
+msgstr "In stock"
+
+msgid "المخزون"
+msgstr "Stock"
+
+msgid "الحالة"
+msgstr "Status"
+
+msgid "الإيصالات"
+msgstr "Receipts"
+
+msgid "الكتب"
+msgstr "Books"
+
+msgid "اللون"
+msgstr "Color"
+
+msgid "الكتاب"
+msgstr "Book"
+
+msgid "يتغير المخزون فقط من خلال إيصالات الاستلام وعمليات التوزيع."
+msgstr "Stock changes only through stock receipts and distributions."
+
+msgid "الكراسة"
+msgstr "Notebook"
+
+msgid "الأداة المدرسية"
+msgstr "School supply"
+
+msgid "الإيصال"
+msgstr "receipt"
+
+msgid "الإجماليات"
+msgstr "Totals"
+
+msgid "الكمية المتاحة من «%(item)s» هي %(available)s فقط."
+msgstr "Only %(available)s of “%(item)s” are available."
+
+msgid "التوزيع"
+msgstr "distribution"
+
+msgid "التحقق من القسط الأول"
+msgstr "First installment check"
+
+msgid "الصف"
+msgstr "Grade"
+
+msgid "القسط الأول"
+msgstr "First installment"
+
+msgid "تم التحقق"
+msgstr "Verified"
+
+msgid "لم يتم التحقق"
+msgstr "Not verified"
+
+msgid "الأولوية"
+msgstr "priority"
+
+msgid "تحديد كمحلول"
+msgstr "Mark as resolved"
+
+msgid "تم تحديث %(count)s سجل."
+msgstr "%(count)s record(s) updated."
+
+msgid "اسم المورد"
+msgstr "supplier name"
+
+msgid "الشخص المسؤول"
+msgstr "contact person"
+
+msgid "رقم الهاتف"
+msgstr "phone number"
+
+msgid "البريد الإلكتروني"
+msgstr "email"
+
+msgid "العنوان"
+msgstr "address"
+
+msgid "ملاحظات"
+msgstr "notes"
+
+msgid "تاريخ الإضافة"
+msgstr "created"
+
+msgid "تاريخ التحديث"
+msgstr "updated"
+
+msgid "مورد"
+msgstr "supplier"
+
+msgid "الموردين"
+msgstr "suppliers"
+
+msgid "اسم المادة"
+msgstr "subject name"
+
+msgid "الاسم بالإنجليزية"
+msgstr "name (English)"
+
+msgid "كود المادة"
+msgstr "code"
+
+msgid "رمز المادة"
+msgstr "subject code"
+
+msgid "رمز مختصر للمادة"
+msgstr "Short code for the subject"
+
+msgid "الوصف"
+msgstr "description"
+
+msgid "لون المادة في الواجهة"
+msgstr "Subject color in the interface"
+
+msgid "الصفوف الدراسية"
+msgstr "grade levels"
+
+msgid "الصفوف التي تُدرّس فيها هذه المادة"
+msgstr "Grades where this subject is taught"
+
+msgid "المراحل التعليمية"
+msgstr "education levels"
+
+msgid "المراحل التعليمية التي تتضمن هذه المادة"
+msgstr "Education levels that include this subject"
+
+msgid "مادة أساسية"
+msgstr "core subject"
+
+msgid "هل هذه مادة أساسية أم اختيارية"
+msgstr "Core subject or elective"
+
+msgid "عدد الحصص الأسبوعية"
+msgstr "weekly periods"
+
+msgid "مادة دراسية"
+msgstr "subject"
+
+msgid "المواد الدراسية"
+msgstr "subjects"
+
+msgid "كتاب وزاري"
+msgstr "Ministry textbook"
+
+msgid "كتاب تمارين وزاري"
+msgstr "Ministry workbook"
+
+msgid "كتاب المدرسة"
+msgstr "School book"
+
+msgid "ملخص المدرسة"
+msgstr "School summary"
+
+msgid "تمارين المدرسة"
+msgstr "School exercises"
+
+msgid "كتاب مرجعي"
+msgstr "Reference book"
+
+msgid "قاموس"
+msgstr "Dictionary"
+
+msgid "أطلس"
+msgstr "Atlas"
+
+msgid "أخرى"
+msgstr "Other"
+
+msgid "عنوان الكتاب"
+msgstr "title"
+
+msgid "نوع الكتاب"
+msgstr "book type"
+
+msgid "المادة الدراسية"
+msgstr "subject"
+
+msgid "سنة الطبعة"
+msgstr "edition year"
+
+msgid "السنة الدراسية"
+msgstr "academic year"
+
+msgid "الترم الأول"
+msgstr "First term"
+
+msgid "الترم الثاني"
+msgstr "Second term"
+
+msgid "السنة كاملة"
+msgstr "Full year"
+
+msgid "الفترة الدراسية"
+msgstr "term"
+
+msgid "عدد الصفحات"
+msgstr "pages"
+
+msgid "إجمالي المخزون"
+msgstr "total stock"
+
+msgid "المتاح للتوزيع"
+msgstr "available"
+
+msgid "الموزع"
+msgstr "distributed"
+
+msgid "التالف"
+msgstr "damaged"
+
+msgid "سعر التكلفة"
+msgstr "cost price"
+
+msgid "الحد الأدنى للمخزون"
+msgstr "minimum stock"
+
+msgid "كتاب"
+msgstr "book"
+
+msgid "مسطر"
+msgstr "Lined"
+
+msgid "مربعات"
+msgstr "Squared"
+
+msgid "أبيض"
+msgstr "Plain"
+
+msgid "رسم"
+msgstr "Drawing"
+
+msgid "موسيقى"
+msgstr "Music"
+
+msgid "صغير"
+msgstr "Small"
+
+msgid "متوسط"
+msgstr "Medium"
+
+msgid "كبير"
+msgstr "Large"
+
+msgid "اسم الكراسة"
+msgstr "notebook name"
+
+msgid "نوع الكراسة"
+msgstr "notebook type"
+
+msgid "الحجم"
+msgstr "size"
+
+msgid "كراسة"
+msgstr "notebook"
+
+msgid "الكراسات"
+msgstr "notebooks"
+
+msgid "أدوات مكتبية"
+msgstr "Stationery"
+
+msgid "أدوات فنية"
+msgstr "Art supplies"
+
+msgid "أدوات علمية"
+msgstr "Science supplies"
+
+msgid "أدوات رياضية"
+msgstr "Sports equipment"
+
+msgid "إلكترونيات"
+msgstr "Electronics"
+
+msgid "أدوات تنظيف"
+msgstr "Cleaning supplies"
+
+msgid "اسم الأداة"
+msgstr "supply name"
+
+msgid "الفئة"
+msgstr "category"
+
+msgid "الوحدة"
+msgstr "unit"
+
+msgid "أداة مدرسية"
+msgstr "school supply"
+
+msgid "الأدوات المدرسية"
+msgstr "school supplies"
+
+msgid "كتب"
+msgstr "Books"
+
+msgid "كراسات"
+msgstr "Notebooks"
+
+msgid "أدوات مدرسية"
+msgstr "School supplies"
+
+msgid "رقم الإيصال"
+msgstr "receipt number"
+
+msgid "المورد"
+msgstr "supplier"
+
+msgid "نوع البضاعة"
+msgstr "goods type"
+
+msgid "تاريخ الاستلام"
+msgstr "receipt date"
+
+msgid "مستلم بواسطة"
+msgstr "received by"
+
+msgid "إجمالي الكمية"
+msgstr "total quantity"
+
+msgid "الكمية التالفة"
+msgstr "damaged quantity"
+
+msgid "إجمالي التكلفة"
+msgstr "total cost"
+
+msgid "رقم الفاتورة"
+msgstr "invoice number"
+
+msgid "تاريخ الإنشاء"
+msgstr "created"
+
+msgid "إيصال استلام"
+msgstr "stock receipt"
+
+msgid "إيصالات الاستلام"
+msgstr "stock receipts"
+
+msgid "إيصال %(number)s - %(supplier)s"
+msgstr "Receipt %(number)s - %(supplier)s"
+
+msgid "الكمية المستلمة"
+msgstr "quantity received"
+
+msgid "سعر الوحدة"
+msgstr "unit cost"
+
+msgid "عنصر استلام كتاب"
+msgstr "book receipt item"
+
+msgid "عناصر استلام الكتب"
+msgstr "book receipt items"
+
+msgid "عنصر استلام كراسة"
+msgstr "notebook receipt item"
+
+msgid "عناصر استلام الكراسات"
+msgstr "notebook receipt items"
+
+msgid "عنصر استلام أداة مدرسية"
+msgstr "supply receipt item"
+
+msgid "عناصر استلام الأدوات المدرسية"
+msgstr "supply receipt items"
+
+msgid "في الانتظار"
+msgstr "Pending"
+
+msgid "موزع جزئياً"
+msgstr "Partially distributed"
+
+msgid "مكتمل"
+msgstr "Completed"
+
+msgid "ملغي"
+msgstr "Cancelled"
+
+msgid "الطالب"
+msgstr "student"
+
+msgid "تاريخ التوزيع"
+msgstr "distribution date"
+
+msgid "موزع بواسطة"
+msgstr "distributed by"
+
+msgid "تم التحقق من دفع القسط الأول"
+msgstr "first installment verified"
+
+msgid "تاريخ التحقق"
+msgstr "verification date"
+
+msgid "ملاحظات التحقق"
+msgstr "verification notes"
+
+msgid "إجمالي العناصر"
+msgstr "total items"
+
+msgid "توزيع الطالب"
+msgstr "student distribution"
+
+msgid "توزيعات الطلاب"
+msgstr "student distributions"
+
+msgid "توزيع %(student)s - %(date)s"
+msgstr "Distribution: %(student)s - %(date)s"
+
+msgid "الكمية المطلوبة"
+msgstr "quantity requested"
+
+msgid "الكمية الموزعة"
+msgstr "quantity distributed"
+
+msgid "تم التوزيع"
+msgstr "distributed"
+
+msgid "توزيع كتاب"
+msgstr "book distribution item"
+
+msgid "توزيعات الكتب"
+msgstr "book distribution items"
+
+msgid "توزيع كراسة"
+msgstr "notebook distribution item"
+
+msgid "توزيعات الكراسات"
+msgstr "notebook distribution items"
+
+msgid "توزيع أداة مدرسية"
+msgstr "supply distribution item"
+
+msgid "توزيعات الأدوات المدرسية"
+msgstr "supply distribution items"
+
+msgid "مُبلغ عنه"
+msgstr "Reported"
+
+msgid "معترف به"
+msgstr "Acknowledged"
+
+msgid "تم الطلب"
+msgstr "Ordered"
+
+msgid "تم الحل"
+msgstr "Resolved"
+
+msgid "نوع العنصر"
+msgstr "item type"
+
+msgid "اسم العنصر"
+msgstr "item name"
+
+msgid "المخزون الحالي"
+msgstr "current stock"
+
+msgid "كمية النقص"
+msgstr "shortage quantity"
+
+msgid "عالي"
+msgstr "High"
+
+msgid "منخفض"
+msgstr "Low"
+
+msgid "مُبلغ بواسطة"
+msgstr "reported by"
+
+msgid "تاريخ البلاغ"
+msgstr "reported on"
+
+msgid "ملاحظات الحل"
+msgstr "resolution notes"
+
+msgid "تاريخ الحل"
+msgstr "resolved on"
+
+msgid "نقص في المخزون"
+msgstr "stock shortage"
+
+msgid "النواقص في المخزون"
+msgstr "stock shortages"
+
+msgid "نقص في %(item)s - كمية: %(qty)s"
+msgstr "Shortage of %(item)s - qty: %(qty)s"
+
+msgid "قيد المعالجة"
+msgstr "In progress"
+
+msgid "عاجل"
+msgstr "Urgent"
+
+msgid "معرف العنصر"
+msgstr "item ID"
+
+msgid "تاريخ الإبلاغ"
+msgstr "report date"
+
+msgid "حُل بواسطة"
+msgstr "resolved by"
+
+msgid "تقرير نقص"
+msgstr "shortage report"
+
+msgid "تقارير النقص"
+msgstr "shortage reports"
+
+msgid "نقص %(type)s: %(item)s"
+msgstr "%(type)s shortage: %(item)s"
+
+msgid "مخزن الكتب والأدوات"
+msgstr "Books & supplies inventory"

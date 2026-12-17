@@ -1,0 +1,71 @@
+#
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "معلومات الحساب"
+msgstr "Account"
+
+msgid "المعلومات الشخصية"
+msgstr "Personal information"
+
+msgid "الصلاحيات الأساسية"
+msgstr "Basic permissions"
+
+msgid "صلاحيات متقدمة"
+msgstr "Advanced permissions"
+
+msgid "التواريخ المهمة"
+msgstr "Important dates"
+
+msgid "الدور والصلاحيات"
+msgstr "Role & permissions"
+
+msgid "تحديد دور المستخدم في النظام"
+msgstr "Set the user's role in the system"
+
+msgid "الصلاحيات الأساسية - الدور يُحدد في القسم أدناه"
+msgstr "Basic permissions — the role is set in the section below"
+
+msgid "تُحدد تلقائياً حسب الدور - لا تعدلها يدوياً إلا عند الحاجة"
+msgstr ""
+"Assigned automatically from the role — change manually only when needed"
+
+msgid "معلومات الحساب الأساسية"
+msgstr "Account details"
+
+msgid "أدخل اسم المستخدم وكلمة المرور"
+msgstr "Enter a username and password"
+
+msgid "الاسم الكامل"
+msgstr "Full name"
+
+msgid "الدور"
+msgstr "Role"
+
+msgid "مدير النظام الأعلى"
+msgstr "Superuser"
+
+msgid "بدون دور"
+msgstr "No role"
+
+msgid "اسم المستخدم"
+msgstr "username"
+
+msgid "تاريخ الالتحاق"
+msgstr "date of enrollment"
+
+msgid "الرقم القومي"
+msgstr "national ID"
+
+msgid "غير محدد"
+msgstr "Not set"
+
+msgid "مستخدم"
+msgstr "user"
+
+msgid "المستخدمون"
+msgstr "users"
